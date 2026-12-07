@@ -52,6 +52,37 @@
   td.task .what { font-size:1rem; }
   .booknote a { margin-right:2px; }
   a.pdf svg { width:1em; height:1em; }
+  input[type=checkbox] { width:18px; height:18px; accent-color:var(--done); cursor:pointer; }
+  /* Phones and narrow windows: each plan row becomes a two-line card */
+  @media (max-width:640px) {
+    main { padding:16px 12px 48px; }
+    h1 { font-size:1.5rem; line-height:1.25; }
+    h2 { font-size:1.12rem; line-height:1.3; margin-top:28px; }
+    .card { padding:14px; }
+    .today .task { font-size:1.2rem; }
+    .controls { gap:8px 12px; }
+    .controls label { display:flex; align-items:center; gap:8px; width:100%; }
+    .controls input[type=date] { flex:1; min-width:0; padding:6px 8px; }
+    .controls button { flex:1 1 auto; padding:8px 10px; }
+    table, tbody { display:block; }
+    tr { display:grid; grid-template-columns:30px auto 1fr auto; grid-template-areas:"chk day date open" "chk task task task"; column-gap:8px; row-gap:2px; align-items:center; padding:8px 4px; border-bottom:1px solid var(--line); }
+    td { display:block; padding:0; border:0; width:auto !important; }
+    td.chk { grid-area:chk; align-self:start; padding-top:1px; }
+    td.day { grid-area:day; font-size:.88rem; }
+    td.date { grid-area:date; font-size:.88rem; }
+    td.task { grid-area:task; }
+    td.open { grid-area:open; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px; white-space:normal; }
+    td.open a.pdf { margin-left:0; }
+    tr.rest td.task { font-size:.92rem; }
+    input[type=checkbox] { width:22px; height:22px; }
+    a.pdf { padding:3px 10px 3px 8px; }
+  }
+  /* Very small phones: badges get their own line under the chapters */
+  @media (max-width:390px) {
+    tr { grid-template-columns:30px auto 1fr; grid-template-areas:"chk day date" "chk task task" "chk open open"; }
+    td.open { justify-content:flex-start; }
+    td.open:not(:empty) { margin-top:4px; }
+  }
 </style>
 </head>
 <body>
