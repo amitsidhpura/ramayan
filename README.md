@@ -8,6 +8,7 @@ A personal plan for reading all seven books of Vālmīki's Rāmāyaṇa in Engli
 
 ## Files
 - `reading-plan.html` — the day-by-day plan and progress tracker. Open it in a browser; nothing to install. Progress is saved in that browser; use Export/Import to move it.
+- `cross-reference.html` — every chapter of the seven books with the page where it starts in the Princeton translation and in the Critical Edition scan (links open the local PDFs in `sources/`).
 - `readings/` — daily readings: a simple retelling in easy English, written for this plan (`day-01.html` and its printed `day-01.pdf`).
 
 The source texts (Critical Edition scans and the Princeton translation) are kept locally in `sources/` and are not included in this repository.

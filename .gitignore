@@ -8,3 +8,4 @@ sources/
 # Editor and test output
 .idea/
 .playwright-mcp/
+.work/
