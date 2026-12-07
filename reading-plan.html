@@ -119,7 +119,8 @@ const CE_NOTES = {
 const ceLink = (b, ch) => { const n = CE_NOTES[`${b.n}.${ch}`]; return `<a href="${b.ce}#page=${CE_PAGES[b.n-1][ch-1]}" target="_blank">Sanskrit p. ${CE_PAGES[b.n-1][ch-1]}</a>` + (n ? ` <span class="warn" title="${n}">⚠</span>` : ""); };
 // Plan days that have a daily reading in readings/pdf/day-NN.pdf (NN = plan day). Add a day here when its PDF is written.
 const READINGS = [1];
-const pdfLink = (d) => READINGS.includes(d.day) ? `<a class="pdf" href="readings/pdf/day-${String(d.day).padStart(2, "0")}.pdf" target="_blank" title="Open the day's reading (PDF)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3.5 3.5v9.5H4z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>PDF</a>` : "";
+// Phase 2 days have the day's translation pages in sources/daily/day-NNN.pdf (local only, never in the repository).
+const pdfLink = (d) => d.kind === "read" ? `<a class="pdf" href="sources/daily/day-${String(d.day).padStart(3, "0")}.pdf" target="_blank" title="Open the day's translation pages (PDF)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3.5 3.5v9.5H4z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>PDF</a>` : READINGS.includes(d.day) ? `<a class="pdf" href="readings/pdf/day-${String(d.day).padStart(2, "0")}.pdf" target="_blank" title="Open the day's reading (PDF)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3.5 3.5v9.5H4z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>PDF</a>` : "";
 const trLink = (b, ch) => `<a href="${b.tr}#page=${TR_PAGES[b.n-1][ch-1]}" target="_blank">translation p. ${TR_PAGES[b.n-1][ch-1]}</a>`;
 
 // Phase 1: C. Rajagopalachari's Ramayana (Bharatiya Vidya Bhavan), 76 chapters ending with

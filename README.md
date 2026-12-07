@@ -11,4 +11,4 @@ A personal plan for reading all seven books of Vālmīki's Rāmāyaṇa in Engli
 - `cross-reference.html` — every chapter of the seven books with the page where it starts in the Princeton translation and in the Critical Edition scan (links open the local PDFs in `sources/`).
 - `readings/` — daily readings: a simple retelling in easy English, written for this plan. `readings/html/day-NN.html` is the source and `readings/pdf/day-NN.pdf` the printed copy, NN being the plan day; the plan links each day to its PDF.
 
-The source texts (Critical Edition scans and the Princeton translation) are kept locally in `sources/` and are not included in this repository.
+The source texts (Critical Edition scans and the Princeton translation) and the daily translation PDFs made from them (`sources/daily/day-NNN.pdf`, linked from each Phase 2 day of the plan) are kept locally in `sources/` and are not included in this repository.

@@ -1,0 +1,53 @@
+/* Style of the daily translation PDFs. Change the font or the look here, then rebuild. */
+
+@font-face { font-family: "Reading Serif"; src: url("fonts/NotoSerif-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Reading Serif"; src: url("fonts/NotoSerif-Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Reading Serif"; src: url("fonts/NotoSerif-Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Reading Serif"; src: url("fonts/NotoSerif-BoldItalic.ttf"); font-weight: 700; font-style: italic; }
+
+:root {
+  --font: "Reading Serif", Georgia, serif;   /* the one line to change the font */
+  --text: #2b2620;
+  --muted: #8a7f72;
+  --accent: #9a3f12;
+  --gold: #d9a35b;
+  --paper: #ffffff;   /* white: the PDF is printed */
+  --size: 12pt;
+}
+
+@page {
+  size: A4;
+  margin: 24mm 30mm 22mm 30mm;
+  background: var(--paper);
+  @bottom-center { content: counter(page); font-family: var(--font); font-size: 9pt; color: var(--muted); }
+}
+@page :first { @bottom-center { content: none; } }
+
+html { background: var(--paper); }
+body { margin: 0; font-family: var(--font); font-size: var(--size); line-height: 1.62; color: var(--text);
+       hyphens: auto; -webkit-hyphens: auto; text-rendering: optimizeLegibility; font-variant-ligatures: common-ligatures; }
+
+/* opening block of the day */
+.day { margin: 0 0 12mm; }
+.day .label { font-size: 8.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.day .date { font-size: 10pt; color: var(--muted); margin-top: 1pt; }
+.day h1 { font-size: 27pt; font-weight: 400; line-height: 1.15; margin: 9mm 0 1.5mm; color: var(--accent); }
+.day .sub { font-size: 11pt; font-style: italic; color: var(--muted); }
+.day .rule { width: 22mm; border-top: 1.2pt solid var(--gold); margin-top: 6mm; }
+
+/* a chapter */
+.sarga { break-before: auto; }
+.sarga + .sarga { margin-top: 12mm; }
+.sarga h2 { font-size: 15pt; font-weight: 400; text-align: center; margin: 0 0 1mm; color: var(--accent); letter-spacing: .04em; break-after: avoid; }
+.sarga .ref { text-align: center; font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 7mm; break-after: avoid; }
+
+/* verses: number hangs in the left margin */
+p.v { margin: 0 0 2.8mm; text-align: left; text-wrap: pretty; position: relative; padding-left: 11mm; orphans: 2; widows: 2; }
+p.v .n { position: absolute; left: 0; top: .18em; width: 10mm; white-space: nowrap; font-size: 8.5pt; color: var(--muted); font-variant-numeric: oldstyle-nums; }
+
+/* end of chapter */
+p.colophon { text-align: center; font-size: 10pt; font-style: italic; color: var(--muted); margin: 5mm 0 0; }
+p.colophon i { font-style: normal; }
+.orn { text-align: center; color: var(--gold); font-size: 10pt; letter-spacing: .6em; margin-top: 2mm; }
+
+.source { margin-top: 12mm; font-size: 8pt; color: var(--muted); text-align: center; line-height: 1.5; }
