@@ -1,0 +1,10 @@
+# cxtify
+.cxtify/
+.cxtify.json
+
+# Critical Edition scans: large (44–137 MB each) and kept only locally
+Vol*_*.pdf
+
+# Editor and test output
+.idea/
+.playwright-mcp/

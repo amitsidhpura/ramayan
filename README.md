@@ -1,0 +1,13 @@
+# Rāmāyaṇa reading plan
+
+A personal plan for reading all seven books of Vālmīki's Rāmāyaṇa in English, about 30 minutes a day.
+
+- **Phase 1 (3 weeks):** a retelling, to know the whole story first. The plan follows the chapters of C. Rajagopalachari's *Ramayana*.
+- **Phase 2:** the complete Princeton translation (Goldman, Pollock et al.), 2–3 chapters (sargas) a day. It follows the Baroda Critical Edition: 606 chapters in all.
+- Every 7th day is a catch-up or review day.
+
+## Files
+- `reading-plan.html` — the day-by-day plan and progress tracker. Open it in a browser; nothing to install. Progress is saved in that browser; use Export/Import to move it.
+- `readings/` — daily readings: a simple retelling in easy English, written for this plan (`day-01.html` and its printed `Day-01.pdf`).
+
+The Critical Edition scans used as reference are not included in this repository.
