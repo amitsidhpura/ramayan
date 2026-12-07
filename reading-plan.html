@@ -161,11 +161,11 @@ const CE_NOTES = {
 };
 const ceLink = (b, ch) => { const n = CE_NOTES[`${b.n}.${ch}`]; return `<a href="${fileUrl(b.ce)}#page=${CE_PAGES[b.n-1][ch-1]}" target="_blank">Sanskrit p. ${CE_PAGES[b.n-1][ch-1]}</a>` + (n ? ` <span class="warn" title="${n}">⚠</span>` : ""); };
 // Plan days that have a daily reading in readings/pdf/day-NN.pdf (NN = plan day). Add a day here when its PDF is written.
-const READINGS = [1];
+const READINGS = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20];
 // Phase 2 days have two local PDFs (never in the repository):
 //   sources/daily/day-NNN.pdf    the day's pages cut from the Princeton volume ("Pages");
 //   sources/daily-v2/day-NNN.pdf the same chapters re-set in A4 ("A4"), for the days listed in A4_DAYS.
-const A4_DAYS = [22, 23, 24, 25, 26];
+const A4_DAYS = [22, 23, 24, 25, 26, 27];
 const ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3.5 3.5v9.5H4z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 const badge = (href, label, title) => `<a class="pdf" href="${fileUrl(href)}" target="_blank" title="${title}">${ICON}${label}</a>`;
 const pdfLink = (d) => {
