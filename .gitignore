@@ -2,8 +2,8 @@
 .cxtify/
 .cxtify.json
 
-# Critical Edition scans: large (44–137 MB each) and kept only locally
-Vol*_*.pdf
+# Source texts (Critical Edition scans, Princeton translation): large and not ours to publish
+sources/
 
 # Editor and test output
 .idea/
