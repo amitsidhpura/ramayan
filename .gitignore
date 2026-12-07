@@ -14,3 +14,4 @@ sources/
 .env
 deploy/config.php
 deploy/.password-once.txt
+__pycache__/
