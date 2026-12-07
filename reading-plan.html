@@ -44,8 +44,13 @@
     tr { break-inside:avoid; }
   }
   .warn { color:#b45309; cursor:help; }
-  a.pdf { display:inline-flex; align-items:center; gap:4px; margin-left:6px; padding:1px 8px 1px 6px; border:1px solid var(--accent); border-radius:999px; color:var(--accent); font-size:.78em; font-weight:600; letter-spacing:.03em; line-height:1.5; text-decoration:none; vertical-align:2px; white-space:nowrap; }
-  a.pdf:hover { background:var(--accent); color:#fff; }
+  a.pdf { display:inline-flex; align-items:center; gap:4px; margin-left:6px; padding:1px 9px 1px 7px; border:1px solid var(--line); border-radius:999px; color:var(--accent); background:var(--card); font-size:.8em; font-weight:600; letter-spacing:.02em; line-height:1.6; text-decoration:none; white-space:nowrap; }
+  a.pdf:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+  td.open { text-align:left; white-space:nowrap; width:9.5em; }
+  td.open a.pdf:first-child { margin-left:0; }
+  td.task .tag { margin-left:8px; font-size:.82em; color:var(--muted); font-style:italic; }
+  td.task .what { font-size:1rem; }
+  .booknote a { margin-right:2px; }
   a.pdf svg { width:1em; height:1em; }
 </style>
 </head>
@@ -61,6 +66,7 @@
       <label>Start date <input type="date" id="start"></label>
       <span id="progressText"></span>
       <span class="status" id="status"></span>
+      <span class="note" id="saved" style="margin:0"></span>
     </div>
     <div class="bar"><div id="bar"></div></div>
     <div class="controls" style="margin-top:8px">
@@ -86,6 +92,12 @@ const BOOKS = [
   { n:6, name:"Yuddhakāṇḍa",     en:"War",                sargas:116, ce:"sources/critical-edition/Vol6_Yuddhakanda_Vaidya_1971.pdf", tr:"sources/princeton/Vol6_Yuddhakanda_Goldman_2009.pdf" },
   { n:7, name:"Uttarakāṇḍa",     en:"The Last Book",      sargas:100, ce:"sources/critical-edition/Vol7_Uttarakanda_Shah_1975.pdf", tr:"sources/princeton/Vol7_Uttarakanda_Goldman_2017.pdf" },
 ];
+
+// On kahanit.com/ramayana the page is served by index.php, which sets RAMAYANA_SERVER: progress is then kept
+// on the server (api.php) and PDFs are opened through file.php (login required). Opened locally, nothing changes.
+const SERVER = !!window.RAMAYANA_SERVER;
+const fileUrl = (p) => SERVER ? `file.php?f=${p}` : p;
+const xrefUrl = (n) => (SERVER ? "./?page=xref" : "cross-reference.html") + `#book${n}`;
 
 // PDF page on which each chapter starts in the Princeton volume (TR_PAGES[book-1][chapter-1]), read from the text with pdftotext.
 const TR_PAGES = [
@@ -116,12 +128,24 @@ const CE_NOTES = {
   "6.66": "page 659 is blank in the scan (verses 1-7); page 660 starts at verse 8",
   "6.68": "pages 674-675 are repeated as 676-677"
 };
-const ceLink = (b, ch) => { const n = CE_NOTES[`${b.n}.${ch}`]; return `<a href="${b.ce}#page=${CE_PAGES[b.n-1][ch-1]}" target="_blank">Sanskrit p. ${CE_PAGES[b.n-1][ch-1]}</a>` + (n ? ` <span class="warn" title="${n}">⚠</span>` : ""); };
+const ceLink = (b, ch) => { const n = CE_NOTES[`${b.n}.${ch}`]; return `<a href="${fileUrl(b.ce)}#page=${CE_PAGES[b.n-1][ch-1]}" target="_blank">Sanskrit p. ${CE_PAGES[b.n-1][ch-1]}</a>` + (n ? ` <span class="warn" title="${n}">⚠</span>` : ""); };
 // Plan days that have a daily reading in readings/pdf/day-NN.pdf (NN = plan day). Add a day here when its PDF is written.
 const READINGS = [1];
-// Phase 2 days have the day's translation pages in sources/daily/day-NNN.pdf (local only, never in the repository).
-const pdfLink = (d) => d.kind === "read" ? `<a class="pdf" href="sources/daily/day-${String(d.day).padStart(3, "0")}.pdf" target="_blank" title="Open the day's translation pages (PDF)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3.5 3.5v9.5H4z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>PDF</a>` : READINGS.includes(d.day) ? `<a class="pdf" href="readings/pdf/day-${String(d.day).padStart(2, "0")}.pdf" target="_blank" title="Open the day's reading (PDF)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3.5 3.5v9.5H4z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>PDF</a>` : "";
-const trLink = (b, ch) => `<a href="${b.tr}#page=${TR_PAGES[b.n-1][ch-1]}" target="_blank">translation p. ${TR_PAGES[b.n-1][ch-1]}</a>`;
+// Phase 2 days have two local PDFs (never in the repository):
+//   sources/daily/day-NNN.pdf    the day's pages cut from the Princeton volume ("Pages");
+//   sources/daily-v2/day-NNN.pdf the same chapters re-set in A4 ("A4"), for the days listed in A4_DAYS.
+const A4_DAYS = [22, 23, 24, 25, 26];
+const ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3.5 3.5v9.5H4z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const badge = (href, label, title) => `<a class="pdf" href="${fileUrl(href)}" target="_blank" title="${title}">${ICON}${label}</a>`;
+const pdfLink = (d) => {
+  if (d.kind === "read") {
+    const n = String(d.day).padStart(3, "0");
+    return badge(`sources/daily/day-${n}.pdf`, "Pages", "The day's pages from the Princeton volume (PDF)") +
+      (A4_DAYS.includes(d.day) ? badge(`sources/daily-v2/day-${n}.pdf`, "A4", "The day's chapters re-set in A4 for printing (PDF)") : "");
+  }
+  return READINGS.includes(d.day) ? badge(`readings/pdf/day-${String(d.day).padStart(2, "0")}.pdf`, "PDF", "Open the day's reading (PDF)") : "";
+};
+const trLink = (b, ch) => `<a href="${fileUrl(b.tr)}#page=${TR_PAGES[b.n-1][ch-1]}" target="_blank">translation p. ${TR_PAGES[b.n-1][ch-1]}</a>`;
 
 // Phase 1: C. Rajagopalachari's Ramayana (Bharatiya Vidya Bhavan), 76 chapters ending with
 // Ravana's death and an Epilogue; [first, last] chapter for each day, grouped by book 1–6.
@@ -151,9 +175,10 @@ function buildPlan() {
   RETELLING.forEach((parts, i) => {
     const b = BOOKS[i];
     parts.forEach(([first, last], k) => {
+      const end = i === RETELLING.length - 1 && k === parts.length - 1;
       push({ kind:"retelling", phase:1, book:b.n,
-        task:`Retelling: chapters ${first}–${last} · ${b.name} (${b.en})` +
-             (i === RETELLING.length - 1 && k === parts.length - 1 ? ", to the Epilogue" : "") });
+        task:`Retelling: chapters ${first}–${last} · ${b.name} (${b.en})` + (end ? ", to the Epilogue" : ""),
+        label:`Chapters ${first}–${last}${end ? " and Epilogue" : ""}<span class="tag">${b.name}</span>` });
     });
   });
   // Phase 2
@@ -163,8 +188,11 @@ function buildPlan() {
     while (s <= b.sargas) {
       const want = DAILY_PATTERN[p % DAILY_PATTERN.length]; p++;
       const end = Math.min(b.sargas, s + want - 1);
+      const rng = `${b.n}.${s}${end > s ? "–" + end : ""}`;
+      const tag = s === 1 ? "book begins" : end === b.sargas ? "book ends" : "";
       push({ kind:"read", phase:2, book:b.n, from:s, to:end,
-        task:`${b.name} ${b.n}.${s}${end > s ? "–" + end : ""}` + (s === 1 ? " (book begins)" : "") + (end === b.sargas ? " (book ends)" : "") });
+        task:`${b.name} ${rng}` + (tag ? ` (${tag})` : ""),
+        label:`Chapters ${rng}` + (tag ? `<span class="tag">${tag}</span>` : "") });
       s = end + 1;
     }
   });
@@ -178,7 +206,36 @@ function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 }
 let state = Object.assign({ start: DEFAULT_START, done: {} }, load());
-const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+let saveTimer = null;
+const showSaved = (text, bad) => { const el = document.getElementById("saved"); if (el) { el.textContent = text; el.style.color = bad ? "var(--accent)" : "var(--muted)"; } };
+const save = () => {
+  localStorage.setItem(KEY, JSON.stringify(state));
+  if (!SERVER) return;
+  showSaved("Saving…");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const r = await fetch("api.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: state.start, done: state.done }) });
+      if (!r.ok) throw new Error(r.status);
+      showSaved("Saved on the server");
+    } catch (e) { showSaved("Not saved — check the connection and tick again", true); }
+  }, 400);
+};
+async function loadFromServer() {
+  try {
+    const r = await fetch("api.php", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    if (data && typeof data.start === "string") {
+      state = { start: data.start, done: data.done || {} };
+      localStorage.setItem(KEY, JSON.stringify(state));
+      showSaved("Progress loaded from the server");
+    } else if (Object.keys(state.done).length) {
+      save();   // first visit with server storage: upload what this browser has
+    } else showSaved("Progress is saved on the server");
+  } catch (e) { showSaved("Server not reachable — showing this browser's copy", true); }
+  render();
+}
 
 const parseDate = (s) => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
 const addDays = (dt, n) => { const x = new Date(dt); x.setDate(x.getDate() + n); return x; };
@@ -236,14 +293,14 @@ function render() {
       } else {
         const b = BOOKS[d.book - 1];
         out.push(`<h2>Book ${b.n} · ${b.name} (${b.en}) · ${b.sargas} chapters</h2>
-          <p class="note">Princeton translation: <a href="${b.tr}" target="_blank">${b.tr}</a>. Sanskrit original: <a href="${b.ce}" target="_blank">${b.ce}</a>. The page links open each where the day's first chapter starts. Full list: <a href="cross-reference.html">cross-reference</a>.</p>`);
+          <p class="note booknote">Open the whole <a href="${fileUrl(b.tr)}" target="_blank">translation</a> or <a href="${fileUrl(b.ce)}" target="_blank">Sanskrit</a> volume · page of every chapter: <a href="${xrefUrl(b.n)}">cross-reference</a></p>`);
       }
       out.push("<table>");
       lastHeader = header;
     }
     const cls = [d.kind === "rest" ? "rest" : "", state.done[d.day] ? "done" : "", next && d.day === next.day ? "current" : ""].join(" ");
     out.push(`<tr class="${cls}"><td class="chk"><input type="checkbox" data-day="${d.day}" ${state.done[d.day] ? "checked" : ""} aria-label="Day ${d.day} done"></td>
-      <td class="day">Day ${d.day}</td><td class="date">${fmt(dateOf(d))}</td><td class="task">${d.task}${pdfLink(d) ? " " + pdfLink(d) : ""}${d.kind === "read" ? ` · ${trLink(BOOKS[d.book-1], d.from)} · ${ceLink(BOOKS[d.book-1], d.from)}` : ""}</td></tr>`);
+      <td class="day">Day ${d.day}</td><td class="date">${fmt(dateOf(d))}</td>${d.kind === "rest" ? `<td class="task" colspan="2">${d.task}</td>` : `<td class="task"><span class="what">${d.label}</span></td><td class="open">${pdfLink(d)}</td>`}</tr>`);
   }
   out.push("</table>");
   out.push(`<p class="note" style="margin-top:24px">Ends ${fmtLong(dateOf(PLAN[PLAN.length-1]))} if you keep the pace. Progress is saved in this browser only; use Export to back it up or move it.</p>`);
@@ -272,7 +329,7 @@ document.getElementById("importBtn").onclick = () => {
   inp.onchange = async () => {
     try {
       const data = JSON.parse(await inp.files[0].text());
-      if (typeof data.start === "string" && data.done && typeof data.done === "object") { state = data; save(); render(); }
+      if (typeof data.start === "string" && data.done && typeof data.done === "object") { state = { start: data.start, done: data.done }; save(); render(); }
       else alert("That file is not a progress export.");
     } catch { alert("Could not read that file."); }
   };
@@ -280,6 +337,7 @@ document.getElementById("importBtn").onclick = () => {
 };
 
 render();
+if (SERVER) loadFromServer();
 </script>
 </body>
 </html>

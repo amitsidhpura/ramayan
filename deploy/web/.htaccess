@@ -1,0 +1,23 @@
+# Only the PHP entry points are reachable; every other file is served through file.php after login.
+Options -Indexes
+DirectoryIndex index.php
+
+<FilesMatch "\.(pdf|json|html|md|txt|css|ttf|py|log|tmp|env)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<FilesMatch "^(config|auth)\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

@@ -9,3 +9,8 @@ sources/
 .idea/
 .playwright-mcp/
 .work/
+
+# Server credentials (never commit)
+.env
+deploy/config.php
+deploy/.password-once.txt
