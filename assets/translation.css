@@ -44,6 +44,8 @@ body { margin: 0; font-family: var(--font); font-size: var(--size); line-height:
 /* verses: number hangs in the left margin */
 p.v { margin: 0 0 2.8mm; text-align: left; text-wrap: pretty; position: relative; padding-left: 11mm; orphans: 2; widows: 2; }
 p.v .n { position: absolute; left: 0; top: .18em; width: 10mm; white-space: nowrap; font-size: 8.5pt; color: var(--muted); font-variant-numeric: oldstyle-nums; }
+p.v .n.long { position: static; display: block; width: auto; white-space: normal; margin: 0 0 .6mm -11mm; }
+p.ed { margin: 0 0 2.8mm; text-align: center; font-size: 9pt; font-style: italic; color: var(--muted); }
 
 /* end of chapter */
 p.colophon { text-align: center; font-size: 10pt; font-style: italic; color: var(--muted); margin: 5mm 0 0; }
@@ -51,3 +53,4 @@ p.colophon i { font-style: normal; }
 .orn { text-align: center; color: var(--gold); font-size: 10pt; letter-spacing: .6em; margin-top: 2mm; }
 
 .source { margin-top: 12mm; font-size: 8pt; color: var(--muted); text-align: center; line-height: 1.5; }
+p.v:has(.n.long) { break-inside: avoid; }   /* keep a long marker on the page of its verse */

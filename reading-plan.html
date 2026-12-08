@@ -161,18 +161,17 @@ const CE_NOTES = {
 };
 const ceLink = (b, ch) => { const n = CE_NOTES[`${b.n}.${ch}`]; return `<a href="${fileUrl(b.ce)}#page=${CE_PAGES[b.n-1][ch-1]}" target="_blank">Sanskrit p. ${CE_PAGES[b.n-1][ch-1]}</a>` + (n ? ` <span class="warn" title="${n}">⚠</span>` : ""); };
 // Plan days that have a daily reading in readings/pdf/day-NN.pdf (NN = plan day). Add a day here when its PDF is written.
-const READINGS = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20];
+const READINGS = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25];
 // Phase 2 days have two local PDFs (never in the repository):
 //   sources/daily/day-NNN.pdf    the day's pages cut from the Princeton volume ("Pages");
-//   sources/daily-v2/day-NNN.pdf the same chapters re-set in A4 ("A4"), for the days listed in A4_DAYS.
-const A4_DAYS = [22, 23, 24, 25, 26, 27];
+//   sources/daily-v2/day-NNN.pdf the same chapters re-set in A4 ("A4"), for every Phase 2 day.
 const ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3.5 3.5v9.5H4z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 const badge = (href, label, title) => `<a class="pdf" href="${fileUrl(href)}" target="_blank" title="${title}">${ICON}${label}</a>`;
 const pdfLink = (d) => {
   if (d.kind === "read") {
     const n = String(d.day).padStart(3, "0");
     return badge(`sources/daily/day-${n}.pdf`, "Pages", "The day's pages from the Princeton volume (PDF)") +
-      (A4_DAYS.includes(d.day) ? badge(`sources/daily-v2/day-${n}.pdf`, "A4", "The day's chapters re-set in A4 for printing (PDF)") : "");
+      badge(`sources/daily-v2/day-${n}.pdf`, "A4", "The day's chapters re-set in A4 for printing (PDF)");
   }
   return READINGS.includes(d.day) ? badge(`readings/pdf/day-${String(d.day).padStart(2, "0")}.pdf`, "PDF", "Open the day's reading (PDF)") : "";
 };
@@ -188,6 +187,8 @@ const RETELLING = [
   [[47, 53], [54, 59]],
   [[60, 64], [65, 68], [69, 72], [73, 76]],
 ];
+// Rajagopalachari does not retell Book 7: its days are retold from Vālmīki's Uttarakāṇḍa; [first, last] sarga for each day.
+const UTTARA = [[1, 34], [35, 48], [49, 73], [74, 100]];
 const DAILY_PATTERN = [2, 2, 3, 2, 2, 3];  // sargas on the six reading days of each week
 const DEFAULT_START = "2026-12-08";
 const KEY = "ramayana-plan-v1";
@@ -212,6 +213,10 @@ function buildPlan() {
         label:`Chapters ${first}–${last}${end ? " and Epilogue" : ""}<span class="tag">${b.name}</span>` });
     });
   });
+  const b7 = BOOKS[6];
+  UTTARA.forEach(([first, last]) => push({ kind:"retelling", phase:1, book:b7.n,
+    task:`Retelling: sargas ${first}–${last} · ${b7.name} (${b7.en}), from Vālmīki`,
+    label:`Sargas ${first}–${last}<span class="tag">${b7.name}</span>` }));
   // Phase 2
   let p = 0;
   BOOKS.forEach((b) => {
@@ -319,8 +324,8 @@ function render() {
     if (header !== lastHeader && d.kind !== "rest") {
       if (lastHeader) out.push("</table>");
       if (d.phase === 1) {
-        out.push(`<h2>Phase 1 · The whole story in a retelling (3 weeks)</h2>
-          <p class="note">C. Rajagopalachari's <i>Ramayana</i> (Bharatiya Vidya Bhavan). Chapter numbers follow its table of contents; if your edition numbers differently, go by the chapter titles. It ends with Rāvaṇa's death, so the Uttarakāṇḍa is first met in Phase 2.</p>`);
+        out.push(`<h2>Phase 1 · The whole story in a retelling (about 3½ weeks)</h2>
+          <p class="note">A daily reading for each day, in simple English, following Vālmīki. Books 1–6 cover the same parts of the story as the chapters of C. Rajagopalachari's <i>Ramayana</i> (Bharatiya Vidya Bhavan) named on each day; his book ends with Rāvaṇa's death and the coronation, so Book 7, the Uttarakāṇḍa, is retold straight from Vālmīki, by sarga.</p>`);
       } else {
         const b = BOOKS[d.book - 1];
         out.push(`<h2>Book ${b.n} · ${b.name} (${b.en}) · ${b.sargas} chapters</h2>
