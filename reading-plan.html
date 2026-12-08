@@ -5,107 +5,190 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rāmāyaṇa reading plan</title>
 <style>
-  :root { --bg:#fbf8f2; --fg:#2b2620; --muted:#7a6f62; --line:#e6ddcf; --accent:#b4541f; --done:#5b7f4a; --card:#fff; }
+  :root {
+    --bg:#faf6f0; --fg:#2b221c; --muted:#7d7064; --soft:#a39686; --line:#ece3d6; --card:#fff;
+    --accent:#b4541f; --done:#4f7a45; --chip:#f2e7d7; --chip-fg:#7a5634; --rest:#f7f0e5; --track:#ece2d2; --cur:#fdf3e7;
+    --next:#2c221d; --next-fg:#f6ece0; --next-muted:#c9b9a6; --next-line:rgba(255,255,255,.18); --btn:#e59c55; --btn-fg:#2b1d12;
+    --serif:"Noto Serif", Georgia, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1d1a17; --fg:#ece4d8; --muted:#a3998b; --line:#3a342d; --accent:#e08a4f; --done:#8fb57c; --card:#26221e; }
+    :root {
+      --bg:#1b1714; --fg:#ede4d8; --muted:#a59a8c; --soft:#7f7468; --line:#352e28; --card:#231f1b;
+      --accent:#e08a4f; --done:#8fb57c; --chip:#3a3028; --chip-fg:#e0c6a4; --rest:#28231e; --track:#3a322b; --cur:#2e2620;
+      --next:#2f2620; --next-line:rgba(255,255,255,.14);
+    }
   }
   * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.5 Georgia, "Times New Roman", serif; background:var(--bg); color:var(--fg); }
-  main { max-width:820px; margin:0 auto; padding:24px 16px 64px; }
-  h1 { font-size:1.8rem; margin:0 0 4px; }
-  h2 { font-size:1.25rem; margin:32px 0 4px; border-bottom:1px solid var(--line); padding-bottom:4px; }
-  .sub { color:var(--muted); margin:0 0 20px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:16px 0; }
-  .today .label { font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
-  .today .task { font-size:1.35rem; margin:4px 0; }
-  .today .meta { color:var(--muted); font-size:.95rem; }
-  .today button { margin-top:10px; }
-  button { font:inherit; padding:6px 14px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
-  button.ghost { background:transparent; color:var(--accent); }
-  .bar { height:10px; background:var(--line); border-radius:5px; overflow:hidden; margin:8px 0 4px; }
-  .bar > div { height:100%; background:var(--done); width:0; transition:width .3s; }
-  .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; font-size:.95rem; }
-  .controls input[type=date] { font:inherit; padding:3px 6px; }
-  .note { color:var(--muted); font-size:.92rem; margin:4px 0 8px; }
-  table { width:100%; border-collapse:collapse; font-size:.95rem; }
-  td { padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
-  td.day { width:4.5em; color:var(--muted); white-space:nowrap; }
-  td.date { width:7.5em; color:var(--muted); white-space:nowrap; }
-  td.chk { width:2em; text-align:center; }
-  tr.rest td.task { font-style:italic; color:var(--muted); }
-  tr.done td.task { text-decoration:line-through; color:var(--muted); }
-  tr.current { background:rgba(180,84,31,.08); }
-  .status.behind { color:var(--accent); }
+  body { margin:0; font:15px/1.55 var(--sans); background:var(--bg); color:var(--fg); -webkit-font-smoothing:antialiased; }
+  main { max-width:1040px; margin:0 auto; padding:56px 24px 64px; }
+  a { color:var(--accent); text-underline-offset:2px; }
+  h1, h2, .serif { font-family:var(--serif); font-weight:400; letter-spacing:-.01em; }
+  h1 { font-size:3.2rem; line-height:1.1; margin:10px 0 14px; }
+  h2 { font-size:1.9rem; line-height:1.2; margin:6px 0 10px; }
+  .eyebrow { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); }
+  .eyebrow.muted { color:var(--muted); }
+  .lede { font-size:1.05rem; color:var(--muted); max-width:640px; margin:0 0 16px; }
+  .note { color:var(--muted); max-width:720px; margin:0 0 18px; }
+  .pills { list-style:none; display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:0; }
+  .pills li { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:4px 12px; font-size:.8rem; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; }
+
+  /* Next reading and progress */
+  .top { display:grid; grid-template-columns:1.4fr 1fr; gap:16px; margin:36px 0 32px; }
+  .next { background:var(--next); color:var(--next-fg); border-radius:14px; padding:28px 30px; }
+  .next .eyebrow { color:var(--btn); }
+  .next .nt { font-family:var(--serif); font-size:2rem; line-height:1.2; margin:10px 0 6px; }
+  .next .nm { color:var(--next-muted); font-size:.95rem; }
+  .next .na { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .next .nl { margin-top:16px; font-size:.85rem; color:var(--next-muted); }
+  .next .nl a { color:var(--next-fg); }
+  .next a.pdf { background:transparent; border-color:var(--next-line); color:var(--next-fg); padding:8px 14px; font-size:.88rem; border-radius:8px; }
+  .next a.pdf:hover { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.35); color:var(--next-fg); }
+  .next a.pdf b { font-weight:700; }
+  button.primary { font:inherit; font-weight:600; font-size:.9rem; padding:9px 18px; border:0; border-radius:8px; background:var(--btn); color:var(--btn-fg); cursor:pointer; }
+  button.primary:hover { filter:brightness(1.06); }
+  .progress { padding:24px 24px 18px; display:flex; flex-direction:column; }
+  .progress .ph { display:flex; justify-content:space-between; align-items:center; }
+  .status { font-size:.8rem; font-weight:600; }
+  .status::before { content:"● "; font-size:.7em; vertical-align:1px; }
+  .status:empty::before { content:none; }
   .status.ahead, .status.ontrack { color:var(--done); }
-  a { color:var(--accent); }
-  @media print {
-    .today, .controls button, .bar { display:none; }
-    body { background:#fff; color:#000; }
-    tr { break-inside:avoid; }
-  }
-  .warn { color:#b45309; cursor:help; }
-  a.pdf { display:inline-flex; align-items:center; gap:4px; margin-left:6px; padding:1px 9px 1px 7px; border:1px solid var(--line); border-radius:999px; color:var(--accent); background:var(--card); font-size:.8em; font-weight:600; letter-spacing:.02em; line-height:1.6; text-decoration:none; white-space:nowrap; }
+  .status.behind { color:var(--accent); }
+  .status.waiting { color:var(--muted); }
+  .big { margin:14px 0 10px; color:var(--muted); font-size:.92rem; }
+  .big .n { font-family:var(--serif); font-size:3rem; line-height:1; color:var(--fg); margin-right:4px; }
+  .bar { height:6px; background:var(--track); border-radius:3px; overflow:hidden; }
+  .bar > div { height:100%; background:var(--done); width:0; transition:width .3s; }
+  .startrow { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 0; border-bottom:1px solid var(--line); font-size:.9rem; color:var(--muted); }
+  .startrow input { font:inherit; font-size:.88rem; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:5px 8px; }
+  .links { display:flex; align-items:center; gap:14px; padding-top:14px; margin-top:auto; font-size:.88rem; }
+  .links .saved { flex:1; color:var(--soft); font-size:.78rem; text-align:right; }
+  .links .saved.bad { color:var(--accent); }
+  button.link { font:inherit; padding:0; border:0; background:none; color:var(--accent); cursor:pointer; }
+  button.link:hover { text-decoration:underline; }
+  button.link.quiet { color:var(--muted); }
+
+  /* The journey: one segment per kāṇḍa, as wide as its sargas */
+  .journey { margin:0 0 44px; }
+  .segs { display:flex; gap:4px; margin-top:12px; }
+  .seg { display:block; min-width:0; text-decoration:none; color:inherit; }
+  .seg .track { display:block; height:6px; background:var(--track); border-radius:3px; overflow:hidden; }
+  .seg .track i { display:block; height:100%; background:var(--done); }
+  .seg .sn { display:block; font-size:.78rem; font-weight:600; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .seg .ss { display:block; font-size:.72rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .seg:hover .sn { color:var(--accent); }
+
+  /* Day rows */
+  .phase { margin:0 0 44px; }
+  .days { overflow:hidden; }
+  .row { display:grid; grid-template-columns:22px 70px 110px 1fr auto; align-items:center; column-gap:14px; padding:11px 18px; border-top:1px solid var(--line); min-height:52px; }
+  .days > .row:first-child, .book .booklinks + .row { border-top:0; }
+  .row .day { font-weight:600; font-size:.9rem; white-space:nowrap; }
+  .row .date { color:var(--muted); font-size:.9rem; white-space:nowrap; }
+  .row .what { font-weight:500; min-width:0; }
+  .row .open { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+  .row.rest { background:var(--rest); }
+  .row.rest .what { grid-column:4 / 6; font-style:italic; font-weight:400; color:var(--muted); }
+  .row.rest .day { color:var(--muted); }
+  .row.done .what { color:var(--muted); text-decoration:line-through; text-decoration-color:var(--soft); }
+  .row.done .day, .row.done .date { color:var(--soft); }
+  .row.current { background:var(--cur); box-shadow:inset 3px 0 0 var(--accent); }
+  .chip { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; background:var(--chip); color:var(--chip-fg); font-size:.72rem; font-weight:500; vertical-align:1px; text-decoration:none; }
+  a.pdf { display:inline-flex; align-items:center; gap:5px; padding:4px 12px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--accent); font-size:.78rem; font-weight:500; line-height:1.4; text-decoration:none; white-space:nowrap; }
   a.pdf:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
-  td.open { text-align:left; white-space:nowrap; width:9.5em; }
-  td.open a.pdf:first-child { margin-left:0; }
-  td.task .tag { margin-left:8px; font-size:.82em; color:var(--muted); font-style:italic; }
-  td.task .what { font-size:1rem; }
-  .booknote a { margin-right:2px; }
   a.pdf svg { width:1em; height:1em; }
-  input[type=checkbox] { width:18px; height:18px; accent-color:var(--done); cursor:pointer; }
-  /* Phones and narrow windows: each plan row becomes a two-line card */
-  @media (max-width:640px) {
-    main { padding:16px 12px 48px; }
-    h1 { font-size:1.5rem; line-height:1.25; }
-    h2 { font-size:1.12rem; line-height:1.3; margin-top:28px; }
-    .card { padding:14px; }
-    .today .task { font-size:1.2rem; }
-    .controls { gap:8px 12px; }
-    .controls label { display:flex; align-items:center; gap:8px; width:100%; }
-    .controls input[type=date] { flex:1; min-width:0; padding:6px 8px; }
-    .controls button { flex:1 1 auto; padding:8px 10px; }
-    table, tbody { display:block; }
-    tr { display:grid; grid-template-columns:30px auto 1fr auto; grid-template-areas:"chk day date open" "chk task task task"; column-gap:8px; row-gap:2px; align-items:center; padding:8px 4px; border-bottom:1px solid var(--line); }
-    td { display:block; padding:0; border:0; width:auto !important; }
-    td.chk { grid-area:chk; align-self:start; padding-top:1px; }
-    td.day { grid-area:day; font-size:.88rem; }
-    td.date { grid-area:date; font-size:.88rem; }
-    td.task { grid-area:task; }
-    td.open { grid-area:open; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px; white-space:normal; }
-    td.open a.pdf { margin-left:0; }
-    tr.rest td.task { font-size:.92rem; }
-    input[type=checkbox] { width:22px; height:22px; }
-    a.pdf { padding:3px 10px 3px 8px; }
+  .warn { color:#d97706; cursor:help; }
+  input[type=checkbox] { appearance:none; -webkit-appearance:none; margin:0; width:18px; height:18px; border:1.5px solid var(--soft); border-radius:4px; background:var(--card); cursor:pointer; display:block; }
+  input[type=checkbox]:checked { background:var(--done) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat; border-color:var(--done); }
+  input[type=checkbox]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* Phase 2: one folding card per book */
+  .book { margin:0 0 12px; overflow:hidden; scroll-margin-top:16px; }
+  .book summary { list-style:none; display:grid; grid-template-columns:44px 1fr auto 20px; align-items:center; column-gap:16px; padding:20px 22px; cursor:pointer; }
+  .book summary::-webkit-details-marker { display:none; }
+  .book .num { font-family:var(--serif); font-size:1.7rem; color:var(--accent); text-align:center; }
+  .book .bn { display:block; font-family:var(--serif); font-size:1.3rem; line-height:1.25; }
+  .book .bs { display:block; font-size:.8rem; color:var(--muted); }
+  .book .bp { display:flex; align-items:center; gap:10px; font-size:.78rem; color:var(--muted); white-space:nowrap; }
+  .book .mini { width:90px; height:5px; background:var(--track); border-radius:3px; overflow:hidden; }
+  .book .mini i { display:block; height:100%; background:var(--done); }
+  .book .chev { width:9px; height:9px; border-right:1.5px solid var(--muted); border-bottom:1.5px solid var(--muted); transform:rotate(45deg); margin:-4px auto 0; transition:transform .15s; }
+  .book[open] .chev { transform:rotate(225deg); margin-top:4px; }
+  .book .booklinks { padding:10px 22px; border-top:1px solid var(--line); font-size:.85rem; color:var(--muted); }
+  .book[open] summary { border-bottom:0; }
+  .book .row { border-top:1px solid var(--line); }
+  .foot { font-size:.85rem; margin-top:8px; padding-top:18px; border-top:1px solid var(--line); max-width:none; }
+  main > p.note { font-size:.85rem; }
+
+  /* Tablets */
+  @media (max-width:860px) {
+    .top { grid-template-columns:1fr; }
+    .seg .sn { font-size:.7rem; }
+    .seg .ss { display:none; }
   }
-  /* Very small phones: badges get their own line under the chapters */
-  @media (max-width:390px) {
-    tr { grid-template-columns:30px auto 1fr; grid-template-areas:"chk day date" "chk task task" "chk open open"; }
-    td.open { justify-content:flex-start; }
-    td.open:not(:empty) { margin-top:4px; }
+  /* Phones: each day becomes a two-line card */
+  @media (max-width:640px) {
+    main { padding:32px 14px 48px; }
+    h1 { font-size:2.3rem; }
+    h2 { font-size:1.5rem; }
+    .next { padding:22px 20px; }
+    .next .nt { font-size:1.6rem; }
+    .progress { padding:20px 18px 14px; }
+    .segs { gap:3px; }
+    .seg .sn { font-weight:600; }
+    .seg .sn .nm { display:none; }
+    .row { grid-template-columns:22px auto 1fr; grid-template-areas:"chk day date" "chk what what" "chk open open"; row-gap:4px; padding:12px 14px; }
+    .row .chk { grid-area:chk; align-self:start; padding-top:2px; }
+    .row .day { grid-area:day; }
+    .row .date { grid-area:date; }
+    .row .what { grid-area:what; }
+    .row .open { grid-area:open; justify-content:flex-start; }
+    .row .open:empty { display:none; }
+    .row.rest .what { grid-column:auto; grid-area:what; }
+    input[type=checkbox] { width:22px; height:22px; }
+    a.pdf { padding:5px 12px; }
+    .book summary { grid-template-columns:30px 1fr 18px; padding:16px; column-gap:12px; }
+    .book .bp { grid-column:2; grid-row:2; margin-top:6px; }
+    .book .chev { grid-column:3; grid-row:1; }
+    .book .booklinks { padding:10px 16px; }
+  }
+  @media print {
+    .top, .journey, .pills, .links { display:none; }
+    body { background:#fff; color:#000; }
+    .row { break-inside:avoid; }
   }
 </style>
 </head>
 <body>
 <main>
-  <h1>Rāmāyaṇa in about a year</h1>
-  <p class="sub">About 30 minutes a day. Phase 1: a short retelling, to know the whole story. Phase 2: the complete text in English, 2–3 chapters (<i>sargas</i>) a day. Every 7th day is a catch-up or review day.</p>
+  <header>
+    <div class="eyebrow">Vālmīki Rāmāyaṇa · Daily reading plan</div>
+    <h1>Rāmāyaṇa in about a year</h1>
+    <p class="lede">Half an hour a day. First a short retelling, so you know the whole story; then the complete text in English, two or three sargas at a time.</p>
+    <ul class="pills"><li>30 minutes a day</li><li id="pillDays">332 days</li><li>606 sargas · 7 kāṇḍas</li><li>Every 7th day: catch-up or review</li></ul>
+  </header>
 
-  <div class="card today" id="today"></div>
+  <section class="top">
+    <div class="next" id="today"></div>
+    <div class="progress card">
+      <div class="ph"><span class="eyebrow muted">Your progress</span><span class="status" id="status"></span></div>
+      <div class="big" id="progressText"></div>
+      <div class="bar"><div id="bar"></div></div>
+      <label class="startrow">Start date <input type="date" id="start"></label>
+      <div class="links">
+        <button class="link" id="exportBtn" type="button">Export</button>
+        <button class="link" id="importBtn" type="button">Import</button>
+        <span class="saved" id="saved"></span>
+        <button class="link quiet" id="resetBtn" type="button">Reset</button>
+      </div>
+    </div>
+  </section>
 
-  <div class="card">
-    <div class="controls">
-      <label>Start date <input type="date" id="start"></label>
-      <span id="progressText"></span>
-      <span class="status" id="status"></span>
-      <span class="note" id="saved" style="margin:0"></span>
-    </div>
-    <div class="bar"><div id="bar"></div></div>
-    <div class="controls" style="margin-top:8px">
-      <button class="ghost" id="exportBtn" type="button">Export progress</button>
-      <button class="ghost" id="importBtn" type="button">Import progress</button>
-      <button class="ghost" id="resetBtn" type="button">Reset</button>
-    </div>
-  </div>
+  <section class="journey">
+    <div class="eyebrow muted">The journey · seven kāṇḍas, by length</div>
+    <div class="segs" id="journey"></div>
+  </section>
 
   <div id="plan"></div>
 </main>
@@ -170,17 +253,18 @@ const READINGS = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20
 const PAGE_COUNTS = {"reading":{"1":10,"2":10,"3":8,"4":8,"5":7,"6":8,"8":8,"9":8,"10":8,"11":7,"12":8,"13":8,"15":8,"16":7,"17":8,"18":8,"19":7,"20":8,"22":10,"23":8,"24":10,"25":9},"pages":{"26":10,"27":6,"29":7,"30":6,"31":6,"32":10,"33":5,"34":6,"36":7,"37":6,"38":5,"39":7,"40":5,"41":5,"43":7,"44":6,"45":6,"46":8,"47":6,"48":5,"50":8,"51":6,"52":5,"53":7,"54":5,"55":6,"57":7,"58":6,"59":5,"60":7,"61":5,"62":5,"64":5,"65":7,"66":8,"67":8,"68":7,"69":6,"71":8,"72":7,"73":8,"74":8,"75":7,"76":4,"78":7,"79":6,"80":6,"81":9,"82":5,"83":5,"85":9,"86":5,"87":10,"88":8,"89":6,"90":7,"92":6,"93":9,"94":5,"95":6,"96":6,"97":6,"99":9,"100":6,"101":5,"102":7,"103":5,"104":5,"106":8,"107":10,"108":6,"109":7,"110":6,"111":10,"113":11,"114":5,"115":7,"116":8,"117":5,"118":6,"120":7,"121":5,"122":7,"123":7,"124":6,"125":11,"127":9,"128":7,"129":5,"130":7,"131":7,"132":6,"134":7,"135":7,"136":5,"137":9,"138":5,"139":6,"141":9,"142":8,"143":7,"144":10,"145":7,"146":7,"148":8,"149":6,"150":8,"151":8,"152":7,"153":5,"155":9,"156":4,"157":7,"158":6,"159":5,"160":6,"162":10,"163":6,"164":5,"165":12,"166":5,"167":6,"169":9,"170":8,"171":9,"172":7,"173":5,"174":6,"176":12,"177":10,"178":4,"179":5,"180":5,"181":5,"183":7,"184":5,"185":6,"186":5,"187":5,"188":7,"190":5,"191":20,"192":7,"193":13,"194":9,"195":9,"197":12,"198":7,"199":7,"200":9,"201":7,"202":8,"204":9,"205":4,"206":6,"207":17,"208":11,"209":5,"211":8,"212":7,"213":11,"214":7,"215":7,"216":5,"218":17,"219":5,"220":7,"221":10,"222":6,"223":4,"225":7,"226":11,"227":5,"228":7,"229":9,"230":5,"232":10,"233":8,"234":7,"235":12,"236":7,"237":7,"239":12,"240":8,"241":7,"242":10,"243":9,"244":7,"246":10,"247":18,"248":12,"249":11,"250":9,"251":15,"253":23,"254":12,"255":10,"256":9,"257":9,"258":8,"260":9,"261":6,"262":8,"263":12,"264":8,"265":8,"267":10,"268":10,"269":7,"270":9,"271":6,"272":6,"274":12,"275":7,"276":7,"277":8,"278":5,"279":5,"281":13,"282":9,"283":6,"284":9,"285":9,"286":7,"288":10,"289":7,"290":6,"291":9,"292":6,"293":8,"295":11,"296":8,"297":8,"298":12,"299":9,"300":7,"302":6,"303":6,"304":5,"305":6,"306":5,"307":16,"309":6,"310":5,"311":6,"312":8,"313":6,"314":5,"316":7,"317":5,"318":5,"319":7,"320":5,"321":6,"323":7,"324":4,"325":4,"326":9,"327":5,"328":4,"330":7,"331":5,"332":5},"a4":{"26":11,"27":6,"29":7,"30":5,"31":5,"32":10,"33":5,"34":6,"36":6,"37":5,"38":5,"39":6,"40":5,"41":5,"43":7,"44":6,"45":5,"46":7,"47":5,"48":5,"50":7,"51":5,"52":5,"53":7,"54":5,"55":5,"57":7,"58":6,"59":4,"60":7,"61":5,"62":5,"64":4,"65":7,"66":8,"67":8,"68":7,"69":6,"71":8,"72":7,"73":7,"74":8,"75":6,"76":4,"78":7,"79":5,"80":6,"81":9,"82":5,"83":4,"85":9,"86":4,"87":9,"88":8,"89":5,"90":5,"92":6,"93":9,"94":4,"95":6,"96":5,"97":6,"99":8,"100":5,"101":4,"102":7,"103":4,"104":5,"106":7,"107":10,"108":5,"109":6,"110":5,"111":10,"113":11,"114":4,"115":6,"116":8,"117":5,"118":5,"120":7,"121":5,"122":6,"123":6,"124":6,"125":11,"127":8,"128":6,"129":5,"130":7,"131":6,"132":5,"134":7,"135":6,"136":5,"137":8,"138":5,"139":5,"141":9,"142":7,"143":7,"144":9,"145":7,"146":6,"148":7,"149":6,"150":7,"151":7,"152":6,"153":5,"155":8,"156":3,"157":7,"158":6,"159":4,"160":6,"162":10,"163":5,"164":5,"165":12,"166":4,"167":5,"169":9,"170":8,"171":9,"172":7,"173":5,"174":6,"176":12,"177":10,"178":4,"179":5,"180":5,"181":4,"183":7,"184":4,"185":6,"186":5,"187":4,"188":6,"190":4,"191":21,"192":7,"193":13,"194":9,"195":9,"197":13,"198":6,"199":6,"200":9,"201":6,"202":8,"204":8,"205":3,"206":7,"207":18,"208":10,"209":5,"211":7,"212":6,"213":11,"214":7,"215":6,"216":5,"218":17,"219":5,"220":6,"221":9,"222":5,"223":3,"225":7,"226":10,"227":4,"228":6,"229":8,"230":5,"232":10,"233":7,"234":6,"235":11,"236":6,"237":6,"239":12,"240":7,"241":6,"242":10,"243":9,"244":7,"246":10,"247":18,"248":11,"249":10,"250":8,"251":14,"253":23,"254":12,"255":10,"256":8,"257":8,"258":7,"260":9,"261":6,"262":7,"263":12,"264":7,"265":7,"267":10,"268":9,"269":6,"270":9,"271":6,"272":6,"274":11,"275":6,"276":6,"277":8,"278":5,"279":5,"281":13,"282":8,"283":6,"284":10,"285":10,"286":6,"288":11,"289":7,"290":6,"291":9,"292":6,"293":9,"295":12,"296":8,"297":9,"298":13,"299":10,"300":6,"302":6,"303":5,"304":5,"305":6,"306":4,"307":19,"309":6,"310":5,"311":5,"312":8,"313":7,"314":5,"316":8,"317":5,"318":4,"319":6,"320":5,"321":6,"323":7,"324":4,"325":4,"326":9,"327":5,"328":4,"330":6,"331":5,"332":5},"sheet":{"26":1,"27":1,"29":1,"30":1,"31":1,"32":1,"33":1,"34":1,"36":1,"37":1,"38":1,"39":1,"40":1,"41":1,"43":1,"44":1,"45":1,"46":1,"47":1,"48":1,"50":1,"51":1,"52":1,"53":1,"54":1,"55":1,"57":1,"58":1,"59":1,"60":1,"61":1,"62":1,"64":1,"65":1,"66":1,"67":1,"68":1,"69":1,"71":1,"72":1,"73":1,"74":1,"75":1,"76":1,"78":1,"79":1,"80":1,"81":1,"82":1,"83":1,"85":1,"86":1,"87":1,"88":1,"89":1,"90":1,"92":1,"93":1,"94":1,"95":1,"96":1,"97":1,"99":1,"100":1,"101":1,"102":1,"103":1,"104":1,"106":1,"107":1,"108":1,"109":1,"110":1,"111":1,"113":1,"114":1,"115":1,"116":1,"117":1,"118":1,"120":1,"121":1,"122":1,"123":1,"124":1,"125":1,"127":1,"128":1,"129":1,"130":1,"131":1,"132":1,"134":1,"135":1,"136":1,"137":1,"138":1,"139":1,"141":1,"142":1,"143":1,"144":1,"145":1,"146":1,"148":1,"149":1,"150":1,"151":1,"152":1,"153":1,"155":1,"156":1,"157":1,"158":1,"159":1,"160":1,"162":1,"163":1,"164":1,"165":1,"166":1,"167":1,"169":1,"170":1,"171":1,"172":1,"173":1,"174":1,"176":1,"177":1,"178":1,"179":1,"180":1,"181":1,"183":1,"184":1,"185":1,"186":1,"187":1,"188":1,"190":1,"191":1,"192":1,"193":1,"194":1,"195":1,"197":1,"198":1,"199":1,"200":1,"201":1,"202":1,"204":1,"205":1,"206":1,"207":1,"208":1,"209":1,"211":1,"212":1,"213":1,"214":1,"215":1,"216":1,"218":1,"219":1,"220":1,"221":1,"222":1,"223":1,"225":1,"226":1,"227":1,"228":1,"229":1,"230":1,"232":1,"233":1,"234":1,"235":1,"236":1,"237":1,"239":1,"240":1,"241":1,"242":1,"243":1,"244":1,"246":1,"247":1,"248":1,"249":1,"250":1,"251":1,"253":1,"254":1,"255":1,"256":1,"257":1,"258":1,"260":1,"261":1,"262":1,"263":1,"264":1,"265":1,"267":1,"268":1,"269":1,"270":1,"271":1,"272":1,"274":1,"275":1,"276":1,"277":1,"278":1,"279":1,"281":1,"282":1,"283":1,"284":1,"285":1,"286":1,"288":1,"289":1,"290":1,"291":1,"292":1,"293":1,"295":1,"296":1,"297":1,"298":1,"299":1,"300":1,"302":1,"303":1,"304":1,"305":1,"306":1,"307":1,"309":1,"310":1,"311":1,"312":1,"313":1,"314":1,"316":1,"317":1,"318":1,"319":1,"320":1,"321":1,"323":1,"324":1,"325":1,"326":1,"327":1,"328":1,"330":1,"331":1,"332":1}};
 // PAGE_COUNTS end
 const ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3.5 3.5v9.5H4z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
-const badge = (href, label, title) => `<a class="pdf" href="${fileUrl(href)}" target="_blank" title="${title}">${ICON}${label}</a>`;
-// Badge label with the PDF's page count: "PDF : 10" (the label alone when the count is unknown).
-const withPages = (label, kind, day) => { const p = (PAGE_COUNTS[kind] || {})[day]; return p ? `${label} : ${p}` : label; };
-const pdfLink = (d) => {
+const badge = (href, label, title, icon) => `<a class="pdf" href="${fileUrl(href)}" target="_blank" title="${title}">${icon ? ICON : ""}${label}</a>`;
+// Badge label with the PDF's page count: "Pages · 10", or "PDF · 10 pp" with unit (the label alone when the count is unknown).
+const withPages = (label, kind, day, unit) => { const p = (PAGE_COUNTS[kind] || {})[day]; return p ? `${label} · ${p}${unit ? (p === 1 ? " p" : " pp") : ""}` : label; };
+// big: the larger buttons of the Next reading card ("Open PDF · 10 pp", every count with its unit)
+const pdfLink = (d, big) => {
   if (d.kind === "read") {
     const n = String(d.day).padStart(3, "0");
-    return badge(`readings/pdf/companion-${n}.pdf`, withPages("Sheet", "sheet", d.day), "The day's companion sheet: who's who, what happens, hard words (PDF)") +
-      badge(`sources/daily/day-${n}.pdf`, withPages("Pages", "pages", d.day), "The day's pages from the Princeton volume (PDF)") +
-      badge(`sources/daily-v2/day-${n}.pdf`, withPages("A4", "a4", d.day), "The day's chapters re-set in A4 for printing (PDF)");
+    return badge(`readings/pdf/companion-${n}.pdf`, withPages("Sheet", "sheet", d.day, big), "The day's companion sheet: who's who, what happens, hard words (PDF)", big) +
+      badge(`sources/daily/day-${n}.pdf`, withPages("Pages", "pages", d.day, big), "The day's pages from the Princeton volume (PDF)", big) +
+      badge(`sources/daily-v2/day-${n}.pdf`, withPages("A4", "a4", d.day, big), "The day's chapters re-set in A4 for printing (PDF)", big);
   }
-  return READINGS.includes(d.day) ? badge(`readings/pdf/day-${String(d.day).padStart(2, "0")}.pdf`, withPages("PDF", "reading", d.day), "Open the day's reading (PDF)") : "";
+  return READINGS.includes(d.day) ? badge(`readings/pdf/day-${String(d.day).padStart(2, "0")}.pdf`, withPages(big ? "Open PDF" : "PDF", "reading", d.day, true), "Open the day's reading (PDF)", big) : "";
 };
 const trLink = (b, ch) => `<a href="${fileUrl(b.tr)}#page=${TR_PAGES[b.n-1][ch-1]}" target="_blank">translation p. ${TR_PAGES[b.n-1][ch-1]}</a>`;
 
@@ -200,6 +284,7 @@ const DAILY_PATTERN = [2, 2, 3, 2, 2, 3];  // sargas on the six reading days of 
 const DEFAULT_START = "2026-12-08";
 const KEY = "ramayana-plan-v1";
 
+// Each day: task (one line of text), title and chip (how the page shows it).
 function buildPlan() {
   const days = [];
   let reading = 0; // reading days since the last rest day
@@ -207,7 +292,7 @@ function buildPlan() {
     days.push(d);
     if (d.kind !== "rest") {
       reading++;
-      if (reading === 6) { days.push({ kind:"rest", phase:d.phase, task:"Catch-up or review: finish anything missed, or reread a favourite passage." }); reading = 0; }
+      if (reading === 6) { days.push({ kind:"rest", phase:d.phase, book:d.phase === 2 ? d.book : undefined, task:"Catch-up or review: finish anything missed, or reread a favourite passage." }); reading = 0; }
     }
   };
   // Phase 1
@@ -218,13 +303,13 @@ function buildPlan() {
       push({ kind:"retelling", phase:1, book:b.n,
         // the book's last chapter, 76, is its Epilogue: show it as "73–75 and Epilogue", not as an extra chapter
         task:`Retelling: chapters ${first}–${end ? last - 1 : last} · ${b.name} (${b.en})` + (end ? ", and the Epilogue" : ""),
-        label:`Chapters ${first}–${end ? last - 1 : last}${end ? " and Epilogue" : ""}<span class="tag">${b.name}</span>` });
+        title:`Chapters ${first}–${end ? last - 1 : last}${end ? " and Epilogue" : ""}`, chip:b.name });
     });
   });
   const b7 = BOOKS[6];
   UTTARA.forEach(([first, last]) => push({ kind:"retelling", phase:1, book:b7.n,
     task:`Retelling: sargas ${first}–${last} · ${b7.name} (${b7.en}), from Vālmīki`,
-    label:`Sargas ${first}–${last}<span class="tag">${b7.name}</span>` }));
+    title:`Sargas ${first}–${last}`, chip:b7.name }));
   // Phase 2
   let p = 0;
   BOOKS.forEach((b) => {
@@ -236,7 +321,7 @@ function buildPlan() {
       const tag = s === 1 ? "book begins" : end === b.sargas ? "book ends" : "";
       push({ kind:"read", phase:2, book:b.n, from:s, to:end,
         task:`${b.name} ${rng}` + (tag ? ` (${tag})` : ""),
-        label:`Chapters ${rng}` + (tag ? `<span class="tag">${tag}</span>` : "") });
+        title:`Chapters ${rng}`, chip: tag ? tag[0].toUpperCase() + tag.slice(1) : "" });
       s = end + 1;
     }
   });
@@ -246,12 +331,15 @@ function buildPlan() {
 
 const PLAN = buildPlan();
 
+// Noto Serif for the headings: on the server it is served through file.php, like the PDFs.
+document.head.insertAdjacentHTML("beforeend", `<style>@font-face { font-family:"Noto Serif"; src:url("${fileUrl("assets/fonts/NotoSerif-Regular.ttf")}") format("truetype"); font-display:swap; }</style>`);
+
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 }
 let state = Object.assign({ start: DEFAULT_START, done: {} }, load());
 let saveTimer = null;
-const showSaved = (text, bad) => { const el = document.getElementById("saved"); if (el) { el.textContent = text; el.style.color = bad ? "var(--accent)" : "var(--muted)"; } };
+const showSaved = (text, bad) => { const el = document.getElementById("saved"); if (el) { el.textContent = text; el.className = "saved" + (bad ? " bad" : ""); } };
 const save = () => {
   localStorage.setItem(KEY, JSON.stringify(state));
   if (!SERVER) return;
@@ -273,10 +361,10 @@ async function loadFromServer() {
     if (data && typeof data.start === "string") {
       state = { start: data.start, done: data.done || {} };
       localStorage.setItem(KEY, JSON.stringify(state));
-      showSaved("Progress loaded from the server");
+      showSaved("Loaded from the server");
     } else if (Object.keys(state.done).length) {
       save();   // first visit with server storage: upload what this browser has
-    } else showSaved("Progress is saved on the server");
+    } else showSaved("Saved on the server");
   } catch (e) { showSaved("Server not reachable — showing this browser's copy", true); }
   render();
 }
@@ -286,76 +374,114 @@ const addDays = (dt, n) => { const x = new Date(dt); x.setDate(x.getDate() + n);
 const fmt = (dt) => dt.toLocaleDateString(undefined, { weekday:"short", day:"numeric", month:"short" });
 const fmtLong = (dt) => dt.toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"long", year:"numeric" });
 const dateOf = (d) => addDays(parseDate(state.start), d.day - 1);
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const REST_TEXT = "Catch-up or review — finish anything missed, or reread a favourite passage.";
+
+// Phase 2 books the reader has opened or closed; null until the first render opens the current book.
+let openBooks = null;
+
+function row(d, next) {
+  const cls = ["row", d.kind === "rest" ? "rest" : "", state.done[d.day] ? "done" : "", next && d.day === next.day ? "current" : ""].filter(Boolean).join(" ");
+  const what = d.kind === "rest" ? REST_TEXT : `${d.title}${d.chip ? `<span class="chip">${d.chip}</span>` : ""}`;
+  return `<div class="${cls}" id="day-${d.day}"><span class="chk"><input type="checkbox" data-day="${d.day}" ${state.done[d.day] ? "checked" : ""} aria-label="Day ${d.day} done"></span>` +
+    `<span class="day">Day ${d.day}</span><span class="date">${fmt(dateOf(d))}</span><span class="what">${what}</span>` +
+    (d.kind === "rest" ? "" : `<span class="open">${pdfLink(d)}</span>`) + `</div>`;
+}
 
 function render() {
   const start = parseDate(state.start);
   document.getElementById("start").value = state.start;
+  document.getElementById("pillDays").textContent = `${PLAN.length} days`;
 
   const doneCount = PLAN.filter(d => state.done[d.day]).length;
   const next = PLAN.find(d => !state.done[d.day]);
   const today = new Date(); today.setHours(0,0,0,0);
   const scheduledIndex = Math.round((today - start) / 86400000); // 0-based plan day due today
+  const sargasIn = (n) => PLAN.filter(d => d.kind === "read" && d.book === n && state.done[d.day]).reduce((a,d) => a + d.to - d.from + 1, 0);
+  const sargasRead = BOOKS.reduce((a, b) => a + sargasIn(b.n), 0);
 
   // Progress
-  const sargasRead = PLAN.filter(d => d.kind === "read" && state.done[d.day]).reduce((a,d) => a + d.to - d.from + 1, 0);
-  document.getElementById("progressText").textContent =
-    `${doneCount} of ${PLAN.length} days · ${sargasRead} of 606 chapters`;
+  document.getElementById("progressText").innerHTML =
+    `<span class="n">${doneCount}</span> of ${PLAN.length} days · ${pct(doneCount, PLAN.length)}%` + (sargasRead ? ` · ${sargasRead} of 606 sargas` : "");
   document.getElementById("bar").style.width = (100 * doneCount / PLAN.length) + "%";
 
   const st = document.getElementById("status");
-  if (!next) { st.textContent = "Finished!"; st.className = "status ahead"; }
-  else if (scheduledIndex < 0) { st.textContent = `Starts ${fmt(start)}`; st.className = "status"; }
+  if (!next) { st.textContent = "Finished"; st.className = "status ahead"; }
+  else if (scheduledIndex < 0) { st.textContent = `Starts ${fmt(start)}`; st.className = "status waiting"; }
   else {
     const diff = (next.day - 1) - scheduledIndex; // >0 ahead, <0 behind
     st.textContent = diff === 0 ? "On track" : diff > 0 ? `${diff} day${diff>1?"s":""} ahead` : `${-diff} day${diff<-1?"s":""} behind`;
     st.className = "status " + (diff === 0 ? "ontrack" : diff > 0 ? "ahead" : "behind");
   }
 
-  // Today card
+  // Next reading
   const t = document.getElementById("today");
   if (!next) {
-    t.innerHTML = `<div class="label">Complete</div><div class="task">All seven books read.</div>`;
+    t.innerHTML = `<div class="eyebrow">Complete</div><div class="nt">All seven books read.</div>`;
   } else {
-    const b = BOOKS[(next.book || 1) - 1];
-    t.innerHTML = `<div class="label">Next reading · day ${next.day} of ${PLAN.length}</div>
-      <div class="task">${next.task}${pdfLink(next) ? " " + pdfLink(next) : ""}</div>
-      <div class="meta">Scheduled for ${fmtLong(dateOf(next))}${next.kind === "read" ? ` · open the ${trLink(b, next.from)} · ${ceLink(b, next.from)}` : ""}</div>
-      <button type="button" id="markNext">Mark as done</button>`;
+    const b = next.book ? BOOKS[next.book - 1] : null;
+    const when = `Scheduled for ${fmt(dateOf(next))}`;
+    const title = next.kind === "rest" ? "Catch-up or review" : next.title;
+    const meta = next.kind === "rest" ? `Finish anything missed, or reread a favourite passage · ${when}`
+      : next.kind === "read" ? `${b.name} · ${b.en} · ${when}` : `${b.name} · ${when}`;
+    t.innerHTML = `<div class="eyebrow">Next reading · Day ${next.day} of ${PLAN.length}</div>
+      <div class="nt">${title}</div>
+      <div class="nm">${meta}</div>
+      <div class="na"><button type="button" class="primary" id="markNext">Mark as done</button>${next.kind === "rest" ? "" : pdfLink(next, true)}</div>` +
+      (next.kind === "read" ? `<div class="nl">In the whole volume: ${trLink(b, next.from)} · ${ceLink(b, next.from)}</div>` : "");
     document.getElementById("markNext").onclick = () => { state.done[next.day] = true; save(); render(); };
   }
 
-  // Plan table
+  // Journey: each kāṇḍa's share of the 606 sargas, filled as its Phase 2 days are ticked
+  document.getElementById("journey").innerHTML = BOOKS.map(b => {
+    const r = sargasIn(b.n);
+    return `<a class="seg" href="#book-${b.n}" data-book="${b.n}" style="flex:${b.sargas} 1 0" title="${b.name}: ${r} of ${b.sargas} sargas read">` +
+      `<span class="track"><i style="width:${pct(r, b.sargas)}%"></i></span>` +
+      `<span class="sn">${b.n}<span class="nm"> · ${b.name}</span></span><span class="ss">${r ? `${r} of ${b.sargas}` : b.sargas} sargas</span></a>`;
+  }).join("");
+
+  // Plan
+  if (!openBooks) openBooks = new Set([next && next.phase === 2 ? next.book : 1]);
   const out = [];
-  let lastHeader = null;
-  for (const d of PLAN) {
-    const header = d.phase === 1 ? "phase1" : "book" + d.book;
-    if (header !== lastHeader && d.kind !== "rest") {
-      if (lastHeader) out.push("</table>");
-      if (d.phase === 1) {
-        out.push(`<h2>Phase 1 · The whole story in a retelling (about 3½ weeks)</h2>
-          <p class="note">A daily reading for each day, in simple English, following Vālmīki. Books 1–6 cover the same parts of the story as the chapters of C. Rajagopalachari's <i>Ramayana</i> (Bharatiya Vidya Bhavan) named on each day; his book ends with Rāvaṇa's death and the coronation, so Book 7, the Uttarakāṇḍa, is retold straight from Vālmīki, by sarga.</p>`);
-      } else {
-        const b = BOOKS[d.book - 1];
-        out.push(`<h2>Book ${b.n} · ${b.name} (${b.en}) · ${b.sargas} chapters</h2>
-          <p class="note booknote">Open the whole <a href="${fileUrl(b.tr)}" target="_blank">translation</a> or <a href="${fileUrl(b.ce)}" target="_blank">Sanskrit</a> volume · page of every chapter: <a href="${xrefUrl(b.n)}">cross-reference</a></p>`);
-      }
-      out.push("<table>");
-      lastHeader = header;
-    }
-    const cls = [d.kind === "rest" ? "rest" : "", state.done[d.day] ? "done" : "", next && d.day === next.day ? "current" : ""].join(" ");
-    out.push(`<tr class="${cls}"><td class="chk"><input type="checkbox" data-day="${d.day}" ${state.done[d.day] ? "checked" : ""} aria-label="Day ${d.day} done"></td>
-      <td class="day">Day ${d.day}</td><td class="date">${fmt(dateOf(d))}</td>${d.kind === "rest" ? `<td class="task" colspan="2">${d.task}</td>` : `<td class="task"><span class="what">${d.label}</span></td><td class="open">${pdfLink(d)}</td>`}</tr>`);
+  const p1 = PLAN.filter(d => d.phase === 1);
+  out.push(`<section class="phase"><div class="eyebrow">Phase 1 · about 3½ weeks</div><h2>The whole story in a retelling</h2>
+    <p class="note">A daily reading in simple English, following Vālmīki. Books 1–6 cover the same parts of the story as the chapters of C. Rajagopalachari's <i>Ramayana</i> (Bharatiya Vidya Bhavan) named on each day; his book ends with Rāvaṇa's death and the coronation, so Book 7, the Uttarakāṇḍa, is retold straight from Vālmīki, by sarga.</p>
+    <div class="days card">${p1.map(d => row(d, next)).join("")}</div></section>`);
+  out.push(`<section class="phase"><div class="eyebrow">Phase 2 · the complete text</div><h2>Seven books, sarga by sarga</h2>
+    <p class="note">Open a book to see its days. Each book links its whole translation and Sanskrit volume, with a cross-reference to the page of every chapter. Read the day's companion sheet first, then the chapters in either PDF: the pages cut from the Princeton volume, or the same text re-set in A4 for printing.</p>`);
+  for (const b of BOOKS) {
+    const days = PLAN.filter(d => d.phase === 2 && d.book === b.n);
+    const reads = days.filter(d => d.kind === "read"), readDone = reads.filter(d => state.done[d.day]).length;
+    out.push(`<details class="book card" id="book-${b.n}" data-book="${b.n}"${openBooks.has(b.n) ? " open" : ""}>
+      <summary><span class="num">${b.n}</span><span><span class="bn">${b.name}</span><span class="bs">${b.en} · ${b.sargas} sargas · days ${days[0].day}–${days[days.length-1].day}</span></span>
+      <span class="bp"><span class="mini"><i style="width:${pct(readDone, reads.length)}%"></i></span>${readDone} of ${reads.length} days</span><span class="chev"></span></summary>
+      <div class="booklinks">The whole volume: <a href="${fileUrl(b.tr)}" target="_blank">translation</a> · <a href="${fileUrl(b.ce)}" target="_blank">Sanskrit</a> · page of every chapter: <a href="${xrefUrl(b.n)}">cross-reference</a></div>
+      ${days.map(d => row(d, next)).join("")}</details>`);
   }
-  out.push("</table>");
-  out.push(`<p class="note" style="margin-top:24px">Ends ${fmtLong(dateOf(PLAN[PLAN.length-1]))} if you keep the pace. Progress is saved in this browser only; use Export to back it up or move it.</p>`);
+  out.push(`</section><p class="note foot">Ends ${fmtLong(dateOf(PLAN[PLAN.length-1]))} if you keep the pace. ` +
+    (SERVER ? "Progress is saved to the server as you tick days off." : "Progress is saved in this browser only; use Export to back it up or move it.") + `</p>`);
   document.getElementById("plan").innerHTML = out.join("");
 }
 
-document.getElementById("plan").addEventListener("change", (e) => {
+const plan = document.getElementById("plan");
+plan.addEventListener("change", (e) => {
   const day = e.target.dataset.day;
   if (!day) return;
   if (e.target.checked) state.done[day] = true; else delete state.done[day];
   save(); render();
+});
+// remember which books are open across re-renders (toggle does not bubble, so listen in the capture phase)
+plan.addEventListener("toggle", (e) => {
+  const n = Number(e.target.dataset && e.target.dataset.book);
+  if (!n || !openBooks) return;
+  if (e.target.open) openBooks.add(n); else openBooks.delete(n);
+}, true);
+// a journey segment opens its book
+document.getElementById("journey").addEventListener("click", (e) => {
+  const seg = e.target.closest(".seg");
+  if (!seg) return;
+  const el = document.getElementById(`book-${seg.dataset.book}`);
+  if (el) { el.open = true; openBooks.add(Number(seg.dataset.book)); }
 });
 document.getElementById("start").addEventListener("change", (e) => {
   if (e.target.value) { state.start = e.target.value; save(); render(); }

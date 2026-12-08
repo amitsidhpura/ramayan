@@ -10,13 +10,14 @@ DENY = open('deploy/web/deny.htaccess', 'rb').read()
 
 def app_files():
     yield ('.htaccess', 'deploy/web/.htaccess')
-    for d in ('data', 'readings', 'sources'):
+    for d in ('data', 'readings', 'sources', 'assets'):
         yield (f'{d}/.htaccess', DENY)
     yield ('config.php', 'deploy/config.php')
     for f in ('auth.php', 'api.php', 'file.php', 'index.php'):
         yield (f, f'deploy/web/{f}')
     yield ('reading-plan.html', 'reading-plan.html')
     yield ('cross-reference.html', 'cross-reference.html')
+    yield ('assets/fonts/NotoSerif-Regular.ttf', 'assets/fonts/NotoSerif-Regular.ttf')   # headings of the plan, via file.php
     for f in sorted(os.listdir('readings/pdf')):
         yield (f'readings/pdf/{f}', f'readings/pdf/{f}')
 
