@@ -1,6 +1,7 @@
 # Upload the site to public_html/ramayana over verified FTPS. Resumable: skips files already there at the same size.
 # Usage: python -I deploy/upload.py app      (protection, PHP, plan pages, readings)
 #        python -I deploy/upload.py sources  (the PDFs in sources/)
+#        python -I deploy/upload.py files <path> ...  (exactly these files, always sent; paths relative to the project root)
 import sys, os, io, time, ftplib
 sys.path.insert(0, os.path.dirname(__file__)); import ftpconn
 
@@ -34,12 +35,13 @@ def ensure_dirs(ftp, path, made):
         except ftplib.error_perm: pass
         made.add(d)
 
-def main(which):
+def main(which, only=()):
     ftp = ftpconn.connect(verify_host='server61.hostingraja.org')
     try: ftp.mkd(REMOTE)
     except ftplib.error_perm: pass
     ftp.cwd(REMOTE)
-    files = list(app_files() if which == 'app' else source_files())
+    # 'files': exactly the paths given, always sent (a rebuilt PDF can keep its old size, which the size check would skip)
+    files = [(f, f) for f in only] if which == 'files' else list(app_files() if which == 'app' else source_files())
     made, sent, skipped, total = set(), 0, 0, 0
     t0 = time.time()
     for i, (dst, src) in enumerate(files, 1):
@@ -47,7 +49,7 @@ def main(which):
         size = len(data) if data is not None else os.path.getsize(src)
         ensure_dirs(ftp, dst, made)
         try:
-            if ftp.size(dst) == size and dst not in ('config.php',) and not dst.endswith(('.php', '.html', '.htaccess')):
+            if which != 'files' and ftp.size(dst) == size and dst not in ('config.php',) and not dst.endswith(('.php', '.html', '.htaccess')):
                 skipped += 1; continue
         except ftplib.error_perm:
             pass
@@ -74,4 +76,4 @@ def main(which):
     print(f'done: {sent} uploaded, {skipped} already there, {total/1e6:.1f} MB', flush=True)
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2:])
