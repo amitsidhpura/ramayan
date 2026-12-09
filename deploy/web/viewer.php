@@ -38,6 +38,9 @@ header('Content-Type: text/html; charset=utf-8');
   #bar a, #bar button { flex:none; min-width:40px; height:40px; display:flex; align-items:center; justify-content:center; border:0; background:none; color:var(--fg); font:22px/1 system-ui, sans-serif; text-decoration:none; border-radius:8px; cursor:pointer; }
   #bar a:active, #bar button:active { background:var(--line); }
   #bar [hidden] { display:none; }
+  #bar { transition:transform .2s ease; }
+  body.bar-hidden #bar { transform:translateY(-100%); }
+  body.fs #view { top:0; }
   #bar svg { display:block; width:24px; height:24px; }   /* Lucide icons: circle-arrow-left, circle-minus, circle-plus */
   #title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; font-size:.95rem; }
   #pg { flex:none; color:var(--muted); font-size:.85rem; font-variant-numeric:tabular-nums; padding:0 4px; }
@@ -201,7 +204,8 @@ function setZoom(z, cx, cy) {
 $("zi").addEventListener("click", () => setZoom(zoom * 1.25));
 $("zo").addEventListener("click", () => setZoom(zoom / 1.25));
 
-// Full screen (Lucide maximize / minimize): hides Android's status and navigation bars while reading. It lasts for this
+// Full screen (Lucide maximize / minimize): hides Android's status and navigation bars, and the top bar, while reading;
+// a tap on the page shows or hides the top bar. It lasts for this
 // page only — the browser ends it on leaving, and the back gesture first leaves full screen.
 const fsBtn = $("fs");
 const FS_ICON = {
@@ -216,6 +220,8 @@ if (document.fullscreenEnabled) {
   });
   document.addEventListener("fullscreenchange", () => {
     const on = !!document.fullscreenElement;
+    document.body.classList.toggle("fs", on);           // full screen: the page takes the whole height
+    document.body.classList.toggle("bar-hidden", on);   // and the top bar hides until the page is tapped
     fsBtn.querySelector("svg").innerHTML = on ? FS_ICON.min : FS_ICON.max;
     fsBtn.setAttribute("aria-label", on ? "Leave full screen" : "Full screen");
   });
@@ -351,17 +357,29 @@ function fire(x, y) {
 // Long-press: a finger held still for 450 ms. Moving it (scrolling) or a second finger (pinch) cancels it; a tap closes the card.
 let press = null;
 const cancelPress = () => { if (press) { clearTimeout(press.t); press = null; } };
+// A tap (a short touch or click that does not move) shows or hides the top bar in full screen.
+let tap = null, tapTimer = 0;
 view.addEventListener("pointerdown", (e) => {
-  if (press) { cancelPress(); return; }
+  if (press || tap) { cancelPress(); tap = null; return; }   // a second finger: pinch
+  const x = e.clientX, y = e.clientY;
+  tap = card.hidden ? { x, y, id: e.pointerId, t0: Date.now() } : null;   // a tap that closes the card does nothing else
   if (!card.hidden) { card.hidden = true; clearMark(); }
   if (e.pointerType === "mouse") return;
-  const x = e.clientX, y = e.clientY;
-  press = { x, y, id: e.pointerId, t: setTimeout(() => { press = null; fire(x, y); }, 450) };
+  press = { x, y, id: e.pointerId, t: setTimeout(() => { press = null; tap = null; fire(x, y); }, 450) };
 });
-view.addEventListener("pointermove", (e) => { if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress(); });
-view.addEventListener("pointerup", cancelPress);
-view.addEventListener("pointercancel", cancelPress);
-view.addEventListener("dblclick", (e) => fire(e.clientX, e.clientY));
+view.addEventListener("pointermove", (e) => {
+  if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress();
+  if (tap && e.pointerId === tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null;
+});
+view.addEventListener("pointerup", (e) => {
+  cancelPress();
+  const t = tap; tap = null;
+  if (!t || e.pointerId !== t.id || Date.now() - t.t0 > 450 || !document.fullscreenElement) return;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => document.body.classList.toggle("bar-hidden"), 260);   // waits: a double-click is a word look-up
+});
+view.addEventListener("pointercancel", () => { cancelPress(); tap = null; });
+view.addEventListener("dblclick", (e) => { clearTimeout(tapTimer); fire(e.clientX, e.clientY); });
 view.addEventListener("contextmenu", (e) => e.preventDefault());
 </script>
 </body></html>
