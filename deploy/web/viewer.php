@@ -1,7 +1,7 @@
 <?php
 // The installed app's PDF viewer (PDF.js, from assets/pdfjs/): pages load as they are scrolled to, pinch or +/- to zoom,
 // and a long-pressed word (double-click on a computer) shows its meaning — first from the Rāmāyaṇa glossary (assets/glossary.json, built from the
-// companion sheets), else from an English dictionary, with a Google search as the last resort. Login required.
+// companion sheets and the Phase 1 readings), else from an English dictionary, with a Google search as the last resort. Login required.
 require __DIR__ . '/auth.php';
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
@@ -223,8 +223,8 @@ view.addEventListener("touchend", () => {
 
 // Word meanings: long-press a word (double-click on a computer) and its meaning appears at the bottom. The viewer finds
 // the word under the finger itself, so the browser never selects text (no selection toolbar, no Touch to Search bar).
-let glossary = null;
-const loadGlossary = () => glossary || (glossary = fetch("file.php?f=assets/glossary.json").then((r) => r.ok ? r.json() : { e: {} }).catch(() => ({ e: {} })));
+let glossary = null;   // the glossary's address changes with each upload (v = file time), so a cached old copy is never used
+const loadGlossary = () => glossary || (glossary = fetch("file.php?f=assets/glossary.json&v=<?= (int) @filemtime(__DIR__ . '/assets/glossary.json') ?>").then((r) => r.ok ? r.json() : { e: {} }).catch(() => ({ e: {} })));
 const plainKey = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const KIND = { name: "Name", alias: "Also called", word: "Word" };
@@ -295,7 +295,7 @@ async function lookup(word) {
   let html = '<button class="x" aria-label="Close">×</button><h2>' + esc(word) + "</h2>";
   if (hits.length) {
     html += hits.slice(0, 4).map((h) => '<div class="e"><span class="k">' + KIND[h[2]] + "</span><b>" + h[0] + "</b> — " + h[1] + "</div>").join("");
-    html += '<div class="src">From the companion sheets</div>';
+    html += '<div class="src">From the glossary</div>';
   } else html += '<div class="e" id="dict">Looking it up…</div>';
   html += '<div class="acts">' + (hits.length && /^[A-Za-z]+$/.test(word) ? '<button id="dictbtn">English dictionary</button>' : "") +
     '<a href="https://www.google.com/search?q=' + encodeURIComponent(word + " meaning") + '" target="_blank" rel="noopener">Search Google</a>' +
