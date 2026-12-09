@@ -270,13 +270,14 @@ const trLink = (b, ch) => `<a href="${fileUrl(b.tr)}#page=${TR_PAGES[b.n-1][ch-1
 
 // Phase 1: C. Rajagopalachari's Ramayana (Bharatiya Vidya Bhavan), 76 chapters ending with
 // Ravana's death; chapter 76 is the Epilogue. [first, last] chapter for each day, grouped by book 1–6 (titles checked 2026-12-08 against the International Gita Society's web copy).
+// Each chapter sits on the day whose reading tells it (realigned 2026-12-09); a chapter split between two readings sits on the day that tells most of it.
 const RETELLING = [
-  [[1, 3], [4, 7], [8, 10]],
-  [[11, 15], [16, 20], [21, 24], [25, 28]],
-  [[29, 32], [33, 36], [37, 40]],
-  [[41, 43], [44, 47]],
+  [[1, 3], [4, 8], [9, 10]],
+  [[11, 14], [15, 18], [19, 23], [24, 28]],
+  [[29, 33], [34, 37], [38, 40]],
+  [[41, 44], [45, 47]],
   [[48, 53], [54, 59]],
-  [[60, 64], [65, 68], [69, 72], [73, 76]],
+  [[60, 66], [67, 72], [73, 73], [74, 76]],
 ];
 // Rajagopalachari does not retell Book 7: its days are retold from Vālmīki's Uttarakāṇḍa; [first, last] sarga for each day.
 const UTTARA = [[1, 34], [35, 48], [49, 73], [74, 100]];
@@ -300,10 +301,12 @@ function buildPlan() {
     const b = BOOKS[i];
     parts.forEach(([first, last], k) => {
       const end = i === RETELLING.length - 1 && k === parts.length - 1;
+      // the book's last chapter, 76, is its Epilogue: show it as "74–75 and Epilogue", not as an extra chapter
+      const upto = end ? last - 1 : last;
+      const one = first === upto;  // a day with a single chapter: "Chapter 73", not "Chapters 73–73"
       push({ kind:"retelling", phase:1, book:b.n,
-        // the book's last chapter, 76, is its Epilogue: show it as "73–75 and Epilogue", not as an extra chapter
-        task:`Retelling: chapters ${first}–${end ? last - 1 : last} · ${b.name} (${b.en})` + (end ? ", and the Epilogue" : ""),
-        title:`Chapters ${first}–${end ? last - 1 : last}${end ? " and Epilogue" : ""}`, chip:b.name });
+        task:`Retelling: chapter${one ? "" : "s"} ${one ? first : first + "–" + upto} · ${b.name} (${b.en})` + (end ? ", and the Epilogue" : ""),
+        title:`Chapter${one ? "" : "s"} ${one ? first : first + "–" + upto}${end ? " and Epilogue" : ""}`, chip:b.name });
     });
   });
   const b7 = BOOKS[6];
