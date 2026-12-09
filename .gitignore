@@ -5,6 +5,9 @@
 # Source texts (Critical Edition scans, Princeton translation): large and not ours to publish
 sources/
 
+# Local-only material (design mock-ups and the like; never uploaded or committed)
+_local/
+
 # Editor and test output
 .idea/
 .playwright-mcp/
