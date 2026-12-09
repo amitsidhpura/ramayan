@@ -1,11 +1,16 @@
 <?php
-// Serves PDFs from sources/ and readings/, and the plan's fonts from assets/fonts/, to a logged-in reader only. Supports byte ranges.
+// Serves PDFs from sources/ and readings/, and from assets/ the plan's fonts, the PDF viewer's library (assets/pdfjs/)
+// and the word glossary (assets/glossary.json), to a logged-in reader only. Supports byte ranges.
 require __DIR__ . '/auth.php';
 require_login_or_403();
 
 $rel = (string) ($_GET['f'] ?? '');
-$isFont = (bool) preg_match('#^assets/fonts/[A-Za-z0-9_-]+\.ttf$#', $rel);
-if (!$isFont && !preg_match('#^(sources|readings)/[A-Za-z0-9_./-]+\.pdf$#', $rel) || strpos($rel, '..') !== false) {
+$types = ['pdf' => 'application/pdf', 'ttf' => 'font/ttf', 'mjs' => 'text/javascript', 'js' => 'text/javascript',
+          'wasm' => 'application/wasm', 'pfb' => 'application/octet-stream', 'json' => 'application/json; charset=utf-8'];
+$ext = strtolower(pathinfo($rel, PATHINFO_EXTENSION));
+$isPdf = (bool) preg_match('#^(sources|readings)/[A-Za-z0-9_./-]+\.pdf$#', $rel);
+$isAsset = (bool) preg_match('#^(assets/fonts/[A-Za-z0-9_-]+\.ttf|assets/pdfjs/[A-Za-z0-9_./-]+\.(mjs|js|wasm|pfb|ttf)|assets/glossary\.json)$#', $rel);
+if (!$isPdf && !$isAsset || strpos($rel, '..') !== false) {
     http_response_code(404); exit('Not found.');
 }
 $base = realpath(__DIR__);
@@ -16,10 +21,10 @@ if ($path === false || strpos($path, $base . DIRECTORY_SEPARATOR) !== 0 || !is_f
 
 $size = filesize($path);
 $start = 0; $end = $size - 1;
-header('Content-Type: ' . ($isFont ? 'font/ttf' : 'application/pdf'));
+header('Content-Type: ' . $types[$ext]);
 header('Content-Disposition: inline; filename="' . basename($path) . '"');
 header('Accept-Ranges: bytes');
-header('Cache-Control: private, max-age=' . ($isFont ? 2592000 : 86400));
+header('Cache-Control: private, max-age=' . ($isAsset && $ext !== 'json' ? 2592000 : 86400));
 header('X-Robots-Tag: noindex, nofollow');
 if (isset($_SERVER['HTTP_RANGE']) && preg_match('/bytes=(\d*)-(\d*)/', $_SERVER['HTTP_RANGE'], $m)) {
     if ($m[1] !== '') { $start = (int) $m[1]; if ($m[2] !== '') $end = min((int) $m[2], $size - 1); }
