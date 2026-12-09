@@ -37,6 +37,7 @@ header('Content-Type: text/html; charset=utf-8');
   #bar { position:fixed; inset:0 0 auto 0; height:calc(48px + env(safe-area-inset-top)); padding:env(safe-area-inset-top) 6px 0; display:flex; align-items:center; gap:4px; background:var(--bar); border-bottom:1px solid var(--line); z-index:3; }
   #bar a, #bar button { flex:none; min-width:40px; height:40px; display:flex; align-items:center; justify-content:center; border:0; background:none; color:var(--fg); font:22px/1 system-ui, sans-serif; text-decoration:none; border-radius:8px; cursor:pointer; }
   #bar a:active, #bar button:active { background:var(--line); }
+  #bar [hidden] { display:none; }
   #bar svg { display:block; width:24px; height:24px; }   /* Lucide icons: circle-arrow-left, circle-minus, circle-plus */
   #title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; font-size:.95rem; }
   #pg { flex:none; color:var(--muted); font-size:.85rem; font-variant-numeric:tabular-nums; padding:0 4px; }
@@ -72,6 +73,7 @@ header('Content-Type: text/html; charset=utf-8');
   <span id="pg"></span>
   <button id="zo" aria-label="Zoom out"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg></button>
   <button id="zi" aria-label="Zoom in"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></button>
+  <button id="fs" aria-label="Full screen" hidden><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
 </header>
 <main id="view"><div id="pages"></div></main>
 <div id="msg">Loading…</div>
@@ -198,6 +200,26 @@ function setZoom(z, cx, cy) {
 }
 $("zi").addEventListener("click", () => setZoom(zoom * 1.25));
 $("zo").addEventListener("click", () => setZoom(zoom / 1.25));
+
+// Full screen (Lucide maximize / minimize): hides Android's status and navigation bars while reading. It lasts for this
+// page only — the browser ends it on leaving, and the back gesture first leaves full screen.
+const fsBtn = $("fs");
+const FS_ICON = {
+  max: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  min: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
+};
+if (document.fullscreenEnabled) {
+  fsBtn.hidden = false;
+  fsBtn.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const on = !!document.fullscreenElement;
+    fsBtn.querySelector("svg").innerHTML = on ? FS_ICON.min : FS_ICON.max;
+    fsBtn.setAttribute("aria-label", on ? "Leave full screen" : "Full screen");
+  });
+}
 window.addEventListener("resize", () => { const n = current(); relayout(); view.scrollTop = pages[n].offsetTop - 8; for (const i of near) draw(i); });
 
 let pinch = null;
