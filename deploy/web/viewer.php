@@ -37,6 +37,7 @@ header('Content-Type: text/html; charset=utf-8');
   #bar { position:fixed; inset:0 0 auto 0; height:calc(48px + env(safe-area-inset-top)); padding:env(safe-area-inset-top) 6px 0; display:flex; align-items:center; gap:4px; background:var(--bar); border-bottom:1px solid var(--line); z-index:3; }
   #bar a, #bar button { flex:none; min-width:40px; height:40px; display:flex; align-items:center; justify-content:center; border:0; background:none; color:var(--fg); font:22px/1 system-ui, sans-serif; text-decoration:none; border-radius:8px; cursor:pointer; }
   #bar a:active, #bar button:active { background:var(--line); }
+  #bar svg { display:block; width:24px; height:24px; }   /* Lucide icons: circle-arrow-left, circle-minus, circle-plus */
   #title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; font-size:.95rem; }
   #pg { flex:none; color:var(--muted); font-size:.85rem; font-variant-numeric:tabular-nums; padding:0 4px; }
   #view { position:fixed; inset:calc(48px + env(safe-area-inset-top)) 0 0 0; overflow:auto; overflow-anchor:none; touch-action:pan-x pan-y; -webkit-overflow-scrolling:touch; }
@@ -66,11 +67,11 @@ header('Content-Type: text/html; charset=utf-8');
 </style>
 </head><body>
 <header id="bar">
-  <a id="back" href="./" aria-label="Back to the plan">←</a>
+  <a id="back" href="./" aria-label="Back to the plan"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4"/><path d="M16 12H8"/></svg></a>
   <div id="title"><?= htmlspecialchars($title) ?></div>
   <span id="pg"></span>
-  <button id="zo" aria-label="Zoom out">−</button>
-  <button id="zi" aria-label="Zoom in">+</button>
+  <button id="zo" aria-label="Zoom out"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg></button>
+  <button id="zi" aria-label="Zoom in"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></button>
 </header>
 <main id="view"><div id="pages"></div></main>
 <div id="msg">Loading…</div>
