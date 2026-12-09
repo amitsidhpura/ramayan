@@ -1,6 +1,6 @@
 <?php
 // The installed app's PDF viewer (PDF.js, from assets/pdfjs/): pages load as they are scrolled to, pinch or +/- to zoom,
-// and a long-pressed word shows its meaning — first from the Rāmāyaṇa glossary (assets/glossary.json, built from the
+// and a long-pressed word (double-click on a computer) shows its meaning — first from the Rāmāyaṇa glossary (assets/glossary.json, built from the
 // companion sheets), else from an English dictionary, with a Google search as the last resort. Login required.
 require __DIR__ . '/auth.php';
 header('X-Robots-Tag: noindex, nofollow');
@@ -56,10 +56,12 @@ header('Content-Type: text/html; charset=utf-8');
   /* PDF.js text layer (from pdf.js web/pdf_viewer.css): invisible text over the page image, for selecting words */
   .textLayer { color-scheme:only light; position:absolute; text-align:initial; inset:0; overflow:clip; opacity:1; line-height:1; letter-spacing:normal; word-spacing:normal; -webkit-text-size-adjust:none; text-size-adjust:none; forced-color-adjust:none; transform-origin:0 0; caret-color:CanvasText; z-index:0;
     --min-font-size:1; --text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv:calc(1 / var(--min-font-size)); }
-  .textLayer :is(span, br) { color:transparent; position:absolute; white-space:pre; cursor:text; transform-origin:0% 0%; -webkit-user-select:text; user-select:text; }
+  .textLayer :is(span, br) { color:transparent; position:absolute; white-space:pre; cursor:default; transform-origin:0% 0%; -webkit-user-select:none; user-select:none; }
   .textLayer > :not(.markedContent), .textLayer .markedContent span:not(.markedContent) { z-index:1; --font-height:0; font-size:calc(var(--text-scale-factor) * var(--font-height)); --scale-x:1; --rotate:0deg; transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
   .textLayer .markedContent { display:contents; }
-  .textLayer ::selection { background:rgba(180,84,31,.3); }
+  /* no native text selection: Chrome's selection toolbar and its Touch to Search bar would cover the meaning card */
+  #view { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+  .mark { position:absolute; z-index:2; background:rgba(180,84,31,.32); border-radius:2px; pointer-events:none; }
   .textLayer .endOfContent { display:block; position:absolute; inset:100% 0 0; z-index:0; cursor:default; user-select:none; }
 </style>
 </head><body>
@@ -185,6 +187,7 @@ pg.textContent = start + " / " + N;
 function setZoom(z, cx, cy) {
   z = Math.min(5, Math.max(1, z));
   if (Math.abs(z - zoom) < 0.01) return;
+  clearMark();
   const rect = view.getBoundingClientRect();
   const fx = (cx ?? rect.left + rect.width / 2) - rect.left, fy = (cy ?? rect.top + rect.height / 2) - rect.top;
   const old = zoom, x = view.scrollLeft + fx, y = view.scrollTop + fy;
@@ -218,15 +221,16 @@ view.addEventListener("touchend", () => {
   setZoom(zoom * p.ratio, p.cx, p.cy);
 });
 
-// Word meanings: select a word (long-press) and its meaning appears at the bottom.
+// Word meanings: long-press a word (double-click on a computer) and its meaning appears at the bottom. The viewer finds
+// the word under the finger itself, so the browser never selects text (no selection toolbar, no Touch to Search bar).
 let glossary = null;
 const loadGlossary = () => glossary || (glossary = fetch("file.php?f=assets/glossary.json").then((r) => r.ok ? r.json() : { e: {} }).catch(() => ({ e: {} })));
 const plainKey = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const KIND = { name: "Name", alias: "Also called", word: "Word" };
 
-function cleanSelection(t) {
-  return t.normalize("NFKC").replace(/\u00ad/g, "").replace(/-\s*\n\s*/g, "").replace(/\s+/g, " ")
+function clean(t) {
+  return t.normalize("NFKC").replace(/\u00ad/g, "").replace(/\s+/g, " ")
     .replace(/^[\s"“”‘’'(\[«—–\-.,;:!?]+|[\s"“”‘’'()\]»—–\-.,;:!?]+$/g, "").replace(/[’']s$/, "");
 }
 function candidates(k) {
@@ -236,6 +240,54 @@ function candidates(k) {
   if (k.endsWith("s")) c.push(k.slice(0, -1));
   return c;
 }
+
+// The word under a point: the text-layer span there, the letter nearest the point, widened to the whole word.
+const WCH = /[\p{L}\p{M}\p{N}’'\-]/u;
+function wordAt(x, y) {
+  const span = document.elementsFromPoint(x, y).find((el) => el.matches && el.matches(".textLayer span") && el.firstChild && el.firstChild.nodeType === 3);
+  if (!span) return null;
+  const node = span.firstChild, t = node.data, r = document.createRange();
+  let best = -1, bd = Infinity;
+  for (let i = 0; i < t.length; i++) {
+    r.setStart(node, i); r.setEnd(node, i + 1);
+    const b = r.getBoundingClientRect(); if (!b.width) continue;
+    const d = x < b.left ? b.left - x : x > b.right ? x - b.right : 0;
+    if (d < bd) { bd = d; best = i; if (!d) break; }
+  }
+  if (best < 0 || bd > 12 || !WCH.test(t[best])) return null;
+  let s = best, e = best + 1;
+  while (s > 0 && WCH.test(t[s - 1])) s--;
+  while (e < t.length && WCH.test(t[e])) e++;
+  while (s < e && /[’'\-]/.test(t[s])) s++;
+  while (e > s && /[’'\-]/.test(t[e - 1])) e--;
+  if (s >= e) return null;
+  r.setStart(node, s); r.setEnd(node, e);
+  return {
+    word: t.slice(s, e),
+    prev: (t.slice(0, s).match(/([\p{L}\p{M}’'\-]+)\s+$/u) || [])[1] || "",
+    next: (t.slice(e).match(/^\s+([\p{L}\p{M}’'\-]+)/u) || [])[1] || "",
+    rects: [...r.getClientRects()], page: span.closest(".page"),
+  };
+}
+let marks = [];
+function clearMark() { for (const m of marks) m.remove(); marks = []; }
+function showMark(f) {
+  clearMark();
+  const pr = f.page.getBoundingClientRect();
+  for (const b of f.rects) {
+    const m = document.createElement("div"); m.className = "mark";
+    m.style.cssText = `left:${b.left - pr.left - 1}px;top:${b.top - pr.top}px;width:${b.width + 2}px;height:${b.height}px`;
+    f.page.appendChild(m); marks.push(m);
+  }
+}
+async function show(f) {
+  const g = await loadGlossary();
+  for (const p of [f.prev && f.prev + " " + f.word, f.next && f.word + " " + f.next]) {   // two-word names first ("Rāma Jāmadagnya")
+    if (p && candidates(plainKey(clean(p))).some((k) => g.e[k])) return lookup(clean(p));
+  }
+  lookup(clean(f.word));
+}
+
 async function lookup(word) {
   const g = await loadGlossary();
   let hits = [];
@@ -246,11 +298,14 @@ async function lookup(word) {
     html += '<div class="src">From the companion sheets</div>';
   } else html += '<div class="e" id="dict">Looking it up…</div>';
   html += '<div class="acts">' + (hits.length && /^[A-Za-z]+$/.test(word) ? '<button id="dictbtn">English dictionary</button>' : "") +
-    '<a href="https://www.google.com/search?q=' + encodeURIComponent(word + " meaning") + '" target="_blank" rel="noopener">Search Google</a></div>';
+    '<a href="https://www.google.com/search?q=' + encodeURIComponent(word + " meaning") + '" target="_blank" rel="noopener">Search Google</a>' +
+    '<button id="copy">Copy</button></div>';
   card.innerHTML = html; card.hidden = false; card.scrollTop = 0;
-  card.querySelector(".x").onclick = () => { card.hidden = true; };
+  card.querySelector(".x").onclick = () => { card.hidden = true; clearMark(); };
+  const copy = card.querySelector("#copy");
+  copy.onclick = () => navigator.clipboard.writeText(word).then(() => { copy.textContent = "Copied"; }, () => { copy.textContent = "Could not copy"; });
   const btn = card.querySelector("#dictbtn");
-  if (btn) btn.onclick = () => { btn.outerHTML = ""; const d = document.createElement("div"); d.className = "e"; d.id = "dict"; card.querySelector(".src").before(d); dictionary(word, d); };
+  if (btn) btn.onclick = () => { btn.remove(); const d = document.createElement("div"); d.className = "e"; d.id = "dict"; card.querySelector(".src").before(d); dictionary(word, d); };
   if (!hits.length) dictionary(word, card.querySelector("#dict"));
 }
 async function dictionary(word, el) {
@@ -264,17 +319,26 @@ async function dictionary(word, el) {
     el.innerHTML = out.map(([p, d]) => '<div class="e"><span class="k">' + esc(p || "") + "</span>" + esc(d) + "</div>").join("") + '<div class="src">From an English dictionary (dictionaryapi.dev)</div>';
   } catch (e) { el.textContent = "The dictionary could not be reached."; }
 }
-let timer = 0, lastWord = "";
-document.addEventListener("selectionchange", () => {
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    const sel = getSelection();
-    if (!sel.rangeCount || !view.contains(sel.anchorNode)) return;
-    const w = cleanSelection(sel.toString());
-    if (!w || w.length > 60 || w === lastWord && !card.hidden) return;
-    lastWord = w; lookup(w);
-  }, 450);
+
+function fire(x, y) {
+  const f = wordAt(x, y); if (!f) return;
+  showMark(f); show(f);
+  if (navigator.vibrate) navigator.vibrate(8);
+}
+// Long-press: a finger held still for 450 ms. Moving it (scrolling) or a second finger (pinch) cancels it; a tap closes the card.
+let press = null;
+const cancelPress = () => { if (press) { clearTimeout(press.t); press = null; } };
+view.addEventListener("pointerdown", (e) => {
+  if (press) { cancelPress(); return; }
+  if (!card.hidden) { card.hidden = true; clearMark(); }
+  if (e.pointerType === "mouse") return;
+  const x = e.clientX, y = e.clientY;
+  press = { x, y, id: e.pointerId, t: setTimeout(() => { press = null; fire(x, y); }, 450) };
 });
-view.addEventListener("pointerdown", () => { if (!card.hidden && getSelection().isCollapsed) card.hidden = true; });
+view.addEventListener("pointermove", (e) => { if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress(); });
+view.addEventListener("pointerup", cancelPress);
+view.addEventListener("pointercancel", cancelPress);
+view.addEventListener("dblclick", (e) => fire(e.clientX, e.clientY));
+view.addEventListener("contextmenu", (e) => e.preventDefault());
 </script>
 </body></html>
